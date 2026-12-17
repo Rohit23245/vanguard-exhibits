@@ -18,6 +18,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Smooth Scroll Reveal
+  const revealTargets = document.querySelectorAll('.card, .portfolio-card, .process-step, .testimonial-card, .feature-split, .faq-item, .cta-banner');
+  revealTargets.forEach(el => el.classList.add('reveal'));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealTargets.forEach(el => observer.observe(el));
+
   // Portfolio Filtering
   const filterBtns = document.querySelectorAll('.filter-btn');
   const portfolioCards = document.querySelectorAll('.portfolio-card');
