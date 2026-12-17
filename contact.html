@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Request a Quote | Vanguard Exhibits</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">V</span>
+        <span>Vanguard Exhibits</span>
+      </a>
+      <button class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="services.html">Solutions</a></li>
+        <li><a href="portfolio.html">Portfolio</a></li>
+        <li><a href="about.html">About &amp; ESG</a></li>
+        <li><a href="contact.html" class="btn btn-primary nav-cta active">Request Quote</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="container">
+      <span class="section-tag">Start Your Project</span>
+      <h1>Request a Free 3D Design &amp; Quote</h1>
+      <p>Tell us about your upcoming trade show and our project directors will respond within 24 hours.</p>
+    </div>
+  </header>
+
+  <section class="section section-light">
+    <div class="container">
+      <div class="grid-2">
+        <div class="form-card">
+          <h2 style="margin-bottom: 24px;">Project Brief</h2>
+          <form id="quoteForm">
+            <div class="form-group">
+              <label for="name">Full Name *</label>
+              <input type="text" id="name" class="form-control" placeholder="e.g. Alex Morgan" required />
+            </div>
+            <div class="form-group">
+              <label for="email">Work Email *</label>
+              <input type="email" id="email" class="form-control" placeholder="alex@company.com" required />
+            </div>
+            <div class="form-group">
+              <label for="event">Event Name &amp; City *</label>
+              <input type="text" id="event" class="form-control" placeholder="e.g. GITEX Global, Dubai" required />
+            </div>
+            <div class="form-group">
+              <label for="size">Estimated Booth Size</label>
+              <select id="size" class="form-control">
+                <option value="under-36">Under 36 sqm (Compact / Inline)</option>
+                <option value="36-100" selected>36 – 100 sqm (Island / Peninsula)</option>
+                <option value="100-250">100 – 250 sqm (Large Custom / Double-Decker)</option>
+                <option value="250+">250+ sqm (Country / Mega Pavilion)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="notes">Project Requirements</label>
+              <textarea id="notes" rows="4" class="form-control" placeholder="Share your goals, preferred booth style, or timeline..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Project Brief</button>
+            <div id="formSuccess" class="form-success">
+              Thank you! Your project brief has been received. Our design team will contact you within 24 hours.
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <span class="section-tag">Global Fabrication Hubs</span>
+          <h2 style="font-size: 2rem; margin-bottom: 24px;">Connect With Our Regional Teams</h2>
+          <div class="card" style="margin-bottom: 20px;">
+            <h3>Europe &amp; UK</h3>
+            <p>Messeplatz 12, Frankfurt am Main, Germany<br />Email: europe@vanguardexhibits.example</p>
+          </div>
+          <div class="card" style="margin-bottom: 20px;">
+            <h3>North America</h3>
+            <p>4200 Convention Center Dr, Las Vegas, NV, USA<br />Email: americas@vanguardexhibits.example</p>
+          </div>
+          <div class="card" style="margin-bottom: 20px;">
+            <h3>Middle East &amp; Asia</h3>
+            <p>Trade Centre District, Dubai, UAE &amp; Mumbai, India<br />Email: apac-mea@vanguardexhibits.example</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo" style="margin-bottom: 16px;">
+            <span class="logo-mark">V</span>
+            <span>Vanguard Exhibits</span>
+          </a>
+          <p style="font-size: 0.92rem; color: #94a3b8; max-width: 300px;">
+            Global exhibition stand design, in-house fabrication, and turnkey event management across 45+ countries.
+          </p>
+        </div>
+        <div>
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Solutions</a></li>
+            <li><a href="portfolio.html">Portfolio</a></li>
+            <li><a href="about.html">About &amp; ESG</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Capabilities</h4>
+          <ul>
+            <li><a href="services.html">Custom Stands</a></li>
+            <li><a href="services.html">Double-Decker Booths</a></li>
+            <li><a href="services.html">Modular Systems</a></li>
+            <li><a href="services.html">Country Pavilions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Global Hubs</h4>
+          <ul>
+            <li><a href="contact.html">Frankfurt &amp; Amsterdam</a></li>
+            <li><a href="contact.html">Las Vegas &amp; Chicago</a></li>
+            <li><a href="contact.html">Dubai &amp; Riyadh</a></li>
+            <li><a href="contact.html">Mumbai &amp; Singapore</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Vanguard Exhibits. All rights reserved.</span>
+        <span>Turnkey Exhibition Architecture &amp; Fabrication</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
