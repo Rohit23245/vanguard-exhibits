@@ -209,8 +209,9 @@
             <span class="section-tag">Live Google Sheets Sync</span>
             <h1 style="font-size: 2.2rem;">Website Inquiries</h1>
           </div>
-          <div style="flex: 1; max-width: 360px; min-width: 240px;">
+          <div style="display: flex; gap: 10px; align-items: center; flex: 1; max-width: 480px; min-width: 260px;">
             <input type="search" id="searchInput" class="form-control" placeholder="Search name, email, event, notes..." style="border-radius: 50px; padding: 12px 20px;" />
+            <button type="button" id="openAddModalBtn" class="btn btn-primary" style="padding: 12px 20px; white-space: nowrap;">+ Add</button>
           </div>
         </div>
 
@@ -260,6 +261,45 @@
     </div>
   </main>
 
+  <!-- Add Manual Inquiry Modal -->
+  <div id="addInquiryModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box" style="text-align: left; max-width: 440px;">
+      <button type="button" id="closeAddModalBtn" class="modal-close" aria-label="Close">&times;</button>
+      <div class="modal-body">
+        <span class="promo-badge">Manual Entry</span>
+        <h3 style="font-size: 1.5rem; margin-bottom: 16px;">Add New Inquiry</h3>
+        <form id="manualInquiryForm">
+          <div class="form-group">
+            <label for="mName">Full Name *</label>
+            <input type="text" id="mName" class="form-control" placeholder="e.g. Alex Morgan" required />
+          </div>
+          <div class="form-group">
+            <label for="mEmail">Work Email *</label>
+            <input type="email" id="mEmail" class="form-control" placeholder="alex@company.com" required />
+          </div>
+          <div class="form-group">
+            <label for="mEvent">Event &amp; City *</label>
+            <input type="text" id="mEvent" class="form-control" placeholder="e.g. GITEX Global, Dubai" required />
+          </div>
+          <div class="form-group">
+            <label for="mSize">Booth Size</label>
+            <select id="mSize" class="form-control">
+              <option value="under-36">Under 36 sqm</option>
+              <option value="36-100" selected>36 – 100 sqm</option>
+              <option value="100-250">100 – 250 sqm</option>
+              <option value="250+">250+ sqm</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mNotes">Requirements / Notes</label>
+            <textarea id="mNotes" rows="3" class="form-control" placeholder="Project details..."></textarea>
+          </div>
+          <button type="submit" id="saveManualBtn" class="btn btn-primary" style="width: 100%;">Save to Google Sheet</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script>
     const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec';
     const loginSection = document.getElementById('loginSection');
@@ -279,6 +319,12 @@
     const weekCount = document.getElementById('weekCount');
     const monthCount = document.getElementById('monthCount');
     const yearCount = document.getElementById('yearCount');
+    const openAddModalBtn = document.getElementById('openAddModalBtn');
+    const addInquiryModal = document.getElementById('addInquiryModal');
+    const closeAddModalBtn = document.getElementById('closeAddModalBtn');
+    const manualInquiryForm = document.getElementById('manualInquiryForm');
+    const saveManualBtn = document.getElementById('saveManualBtn');
+    let savedCreds = null;
 
     let allRows = [];
     let filteredRows = [];
@@ -338,6 +384,7 @@
         throw new Error('Unauthorized');
       }
 
+      savedCreds = { id, password };
       loginSection.style.display = 'none';
       dashboardSection.style.display = 'block';
       backToSiteBtn.style.display = 'none';
@@ -411,6 +458,7 @@
     });
 
     logoutBtn.addEventListener('click', () => {
+      savedCreds = null;
       allRows = [];
       filteredRows = [];
       searchInput.value = '';
@@ -419,6 +467,45 @@
       loginSection.style.display = 'block';
       logoutBtn.style.display = 'none';
       backToSiteBtn.style.display = 'inline-flex';
+    });
+
+    openAddModalBtn.addEventListener('click', () => addInquiryModal.classList.add('show'));
+    closeAddModalBtn.addEventListener('click', () => addInquiryModal.classList.remove('show'));
+    addInquiryModal.addEventListener('click', (e) => {
+      if (e.target === addInquiryModal) addInquiryModal.classList.remove('show');
+    });
+
+    manualInquiryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      saveManualBtn.disabled = true;
+      saveManualBtn.textContent = 'Saving...';
+
+      const payload = {
+        name: document.getElementById('mName').value.trim(),
+        email: document.getElementById('mEmail').value.trim(),
+        event: document.getElementById('mEvent').value.trim(),
+        size: document.getElementById('mSize').value,
+        notes: document.getElementById('mNotes').value.trim()
+      };
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        manualInquiryForm.reset();
+        addInquiryModal.classList.remove('show');
+        if (savedCreds) {
+          setTimeout(() => fetchInquiries(savedCreds.id, savedCreds.password), 800);
+        }
+      } catch (err) {
+        alert('Could not save inquiry. Please try again.');
+      } finally {
+        saveManualBtn.disabled = false;
+        saveManualBtn.textContent = 'Save to Google Sheet';
+      }
     });
   </script>
 </body>
