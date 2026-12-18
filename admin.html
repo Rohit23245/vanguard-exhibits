@@ -79,7 +79,43 @@
     .inquiry-meta-row strong {
       color: var(--text-primary);
     }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-soft);
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 6px;
+    }
     @media (max-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .kpi-card {
+        padding: 16px;
+      }
+      .kpi-value {
+        font-size: 1.6rem;
+      }
       .table-wrap {
         display: none;
       }
@@ -178,18 +214,22 @@
           </div>
         </div>
 
-        <div class="grid-3" style="margin-bottom: 24px; gap: 16px;">
-          <div class="card" style="padding: 20px 24px;">
-            <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); font-weight: 700;">Total Inquiries</div>
-            <div id="totalCount" style="font-size: 1.9rem; font-weight: 800; color: var(--text-primary); margin-top: 4px;">0</div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Inquiries</div>
+            <div id="totalCount" class="kpi-value">0</div>
           </div>
-          <div class="card" style="padding: 20px 24px;">
-            <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); font-weight: 700;">Latest Lead</div>
-            <div id="latestLead" style="font-size: 1.15rem; font-weight: 700; color: var(--gold-hover); margin-top: 10px;">—</div>
+          <div class="kpi-card">
+            <div class="kpi-label">This Week</div>
+            <div id="weekCount" class="kpi-value">0</div>
           </div>
-          <div class="card" style="padding: 20px 24px;">
-            <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); font-weight: 700;">Sync Status</div>
-            <div style="font-size: 1rem; font-weight: 700; color: #059669; margin-top: 10px;">&#9679; Connected to Google Sheets</div>
+          <div class="kpi-card">
+            <div class="kpi-label">This Month</div>
+            <div id="monthCount" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">This Year</div>
+            <div id="yearCount" class="kpi-value">0</div>
           </div>
         </div>
 
@@ -211,10 +251,10 @@
           </table>
         </div>
         <div id="mobileCards" class="mobile-cards"></div>
-        <div id="paginationBar" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap;">
-          <button type="button" id="prevPageBtn" class="btn btn-outline" style="padding: 10px 18px; font-size: 0.85rem;">&larr; Previous</button>
-          <span id="pageInfo" style="font-size: 0.88rem; color: var(--text-muted); font-weight: 600;">Page 1 of 1</span>
-          <button type="button" id="nextPageBtn" class="btn btn-outline" style="padding: 10px 18px; font-size: 0.85rem;">Next &rarr;</button>
+        <div id="paginationBar" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 8px; flex-wrap: nowrap;">
+          <button type="button" id="prevPageBtn" class="btn btn-outline" style="padding: 9px 14px; font-size: 0.82rem; white-space: nowrap;">&larr; Previous</button>
+          <span id="pageInfo" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; white-space: nowrap;">1 / 1</span>
+          <button type="button" id="nextPageBtn" class="btn btn-outline" style="padding: 9px 14px; font-size: 0.82rem; white-space: nowrap;">Next &rarr;</button>
         </div>
       </div>
     </div>
@@ -236,7 +276,9 @@
     const nextPageBtn = document.getElementById('nextPageBtn');
     const pageInfo = document.getElementById('pageInfo');
     const totalCount = document.getElementById('totalCount');
-    const latestLead = document.getElementById('latestLead');
+    const weekCount = document.getElementById('weekCount');
+    const monthCount = document.getElementById('monthCount');
+    const yearCount = document.getElementById('yearCount');
 
     let allRows = [];
     let filteredRows = [];
@@ -249,7 +291,7 @@
       const start = (currentPage - 1) * perPage;
       const pageRows = filteredRows.slice(start, start + perPage);
 
-      pageInfo.textContent = `Page ${currentPage} of ${totalPages} (${filteredRows.length} total)`;
+      pageInfo.textContent = `${currentPage} / ${totalPages}`;
       prevPageBtn.disabled = currentPage <= 1;
       nextPageBtn.disabled = currentPage >= totalPages;
 
@@ -303,8 +345,22 @@
 
       allRows = (data.inquiries || []).slice().reverse();
       filteredRows = allRows;
+
+      const now = new Date();
+      const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      let w = 0, m = 0, y = 0;
+      allRows.forEach(r => {
+        if (!r.timestamp) return;
+        const d = new Date(r.timestamp);
+        if (d >= weekAgo) w++;
+        if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) m++;
+        if (d.getFullYear() === now.getFullYear()) y++;
+      });
+
       totalCount.textContent = allRows.length;
-      latestLead.textContent = allRows.length > 0 ? (allRows[0].name || '—') : '—';
+      weekCount.textContent = w;
+      monthCount.textContent = m;
+      yearCount.textContent = y;
       currentPage = 1;
       renderPage();
     }
