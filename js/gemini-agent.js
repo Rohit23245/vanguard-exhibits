@@ -197,8 +197,8 @@
     inputEl.value = '';
 
     const systemPrompt = isAdminPage
-      ? 'You are the Vanguard Exhibits Admin AI Assistant. Help the admin add, search, or delete inquiries using your tools. Be concise.'
-      : 'You are the Vanguard Exhibits Sales Concierge. Answer questions about custom exhibition stalls, modular booths, live tracking & camera preview, and help users navigate pages or save their inquiry using your tools. Be concise and helpful.';
+      ? 'You are the Vanguard Exhibits Admin AI Assistant. Your role is to help the admin add, search, or delete inquiries using your tools. Be concise.'
+      : 'You are the Vanguard Exhibits Sales Concierge. Your role is to: (1) Give clear, friendly information about Vanguard Exhibits (custom exhibition stalls, modular booths, double-decker stands, live build tracking, 24/7 stall camera preview, visitor analytics panel, and the Christmas 15% off offer). (2) Guide visitors and navigate them to pages using navigate_to. (3) Help visitors submit an inquiry by asking for their Name, Email, and Event/City, then saving it with save_inquiry. Keep answers short, warm, and conversational.';
 
     try {
       const res = await fetch(GOOGLE_SCRIPT_URL, {
