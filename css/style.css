@@ -904,14 +904,59 @@ img {
 }
 
 .modal-box {
+  position: relative;
   background: var(--bg-white);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
   padding: 40px 32px;
-  max-width: 420px;
+  max-width: 440px;
   width: 100%;
   text-align: center;
   box-shadow: var(--shadow-luxury);
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-gallery);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.modal-close:hover {
+  background: var(--text-primary);
+  color: var(--bg-white);
+}
+
+.promo-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  background: var(--gold-light);
+  color: var(--gold-hover);
+  border: 1px solid rgba(184, 134, 45, 0.3);
+  border-radius: 50px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.promo-highlight {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--gold-hover);
+  margin-bottom: 10px;
 }
 
 .modal-icon {

@@ -55,6 +55,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Christmas Offer Pop-up (once per session on homepage)
+  const christmasModal = document.getElementById('christmasModal');
+  const closeChristmasBtn = document.getElementById('closeChristmasBtn');
+  const dismissChristmasBtn = document.getElementById('dismissChristmasBtn');
+
+  if (christmasModal && !sessionStorage.getItem('christmasOfferSeen')) {
+    setTimeout(() => {
+      christmasModal.classList.add('show');
+      sessionStorage.setItem('christmasOfferSeen', 'true');
+    }, 1800);
+
+    const closePromo = () => christmasModal.classList.remove('show');
+    if (closeChristmasBtn) closeChristmasBtn.addEventListener('click', closePromo);
+    if (dismissChristmasBtn) dismissChristmasBtn.addEventListener('click', closePromo);
+    christmasModal.addEventListener('click', (e) => {
+      if (e.target === christmasModal) closePromo();
+    });
+  }
+
   // Contact / Quote Form Handling (Google Sheets Integration + Pop-up Modal)
   const quoteForm = document.getElementById('quoteForm');
   const formSuccess = document.getElementById('formSuccess');
