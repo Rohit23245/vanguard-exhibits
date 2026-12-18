@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | Vanguard Exhibits</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=2" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .admin-wrap {
+      min-height: 100vh;
+      background: var(--bg-gallery);
+      padding: 110px 0 60px;
+    }
+    .login-card {
+      max-width: 420px;
+      margin: 40px auto;
+      background: var(--bg-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 40px 32px;
+      box-shadow: var(--shadow-luxury);
+    }
+    .login-error {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .admin-dashboard {
+      display: none;
+    }
+    .admin-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .table-wrap {
+      background: var(--bg-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      box-shadow: var(--shadow-soft);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 16px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.9rem;
+    }
+    th {
+      background: var(--bg-gallery);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tr:hover td {
+      background: #fafaf9;
+    }
+    .badge-size {
+      display: inline-block;
+      padding: 4px 10px;
+      background: var(--gold-light);
+      color: var(--gold-hover);
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 8L20 34L25 24.5L16 8H6Z" fill="#0F172A"/>
+            <path d="M34 8L20 34L15 24.5L24 8H34Z" fill="#F59E0B"/>
+          </svg>
+        </span>
+        <span class="logo-text"><span>Vanguard</span><small>Admin</small></span>
+      </a>
+      <a href="index.html" class="btn btn-outline" style="padding: 10px 20px; font-size: 0.85rem;">Back to Website</a>
+    </div>
+  </nav>
+
+  <main class="admin-wrap">
+    <div class="container">
+      <!-- Login Screen -->
+      <div id="loginSection" class="login-card">
+        <span class="section-tag">Secure Access</span>
+        <h2 style="font-size: 2rem; margin-bottom: 8px;">Admin Login</h2>
+        <p style="color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 24px;">
+          Sign in with your Google Sheets–verified Admin ID &amp; Password to view live inquiries.
+        </p>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label for="adminId">Admin ID</label>
+            <input type="text" id="adminId" class="form-control" placeholder="Enter Admin ID" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <input type="password" id="adminPassword" class="form-control" placeholder="Enter Password" required />
+          </div>
+          <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%;">Sign In</button>
+          <div id="loginError" class="login-error">Invalid Admin ID or Password. Please try again.</div>
+        </form>
+      </div>
+
+      <!-- Dashboard Screen -->
+      <div id="dashboardSection" class="admin-dashboard">
+        <div class="admin-topbar">
+          <div>
+            <span class="section-tag">Live Google Sheets Sync</span>
+            <h1 style="font-size: 2.2rem;">Website Inquiries</h1>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <button type="button" id="refreshBtn" class="btn btn-outline">Refresh</button>
+            <button type="button" id="logoutBtn" class="btn btn-dark">Logout</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Full Name</th>
+                <th>Work Email</th>
+                <th>Event &amp; City</th>
+                <th>Booth Size</th>
+                <th>Requirements</th>
+              </tr>
+            </thead>
+            <tbody id="inquiriesBody">
+              <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading inquiries...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec';
+    const loginSection = document.getElementById('loginSection');
+    const dashboardSection = document.getElementById('dashboardSection');
+    const adminLoginForm = document.getElementById('adminLoginForm');
+    const loginError = document.getElementById('loginError');
+    const loginBtn = document.getElementById('loginBtn');
+    const inquiriesBody = document.getElementById('inquiriesBody');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    let savedCreds = null;
+
+    async function fetchInquiries(id, password) {
+      loginError.style.display = 'none';
+      const url = `${GOOGLE_SCRIPT_URL}?id=${encodeURIComponent(id)}&password=${encodeURIComponent(password)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.status === 'unauthorized') {
+        throw new Error('Unauthorized');
+      }
+
+      savedCreds = { id, password };
+      loginSection.style.display = 'none';
+      dashboardSection.style.display = 'block';
+
+      const rows = data.inquiries || [];
+      if (rows.length === 0) {
+        inquiriesBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No inquiries yet.</td></tr>';
+        return;
+      }
+
+      inquiriesBody.innerHTML = rows.slice().reverse().map(row => `
+        <tr>
+          <td>${row.timestamp ? new Date(row.timestamp).toLocaleString() : '-'}</td>
+          <td><strong>${row.name || '-'}</strong></td>
+          <td><a href="mailto:${row.email || ''}" style="color: var(--gold-hover);">${row.email || '-'}</a></td>
+          <td>${row.event || '-'}</td>
+          <td><span class="badge-size">${row.size || '-'}</span></td>
+          <td>${row.notes || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    adminLoginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('adminId').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Verifying...';
+
+      try {
+        await fetchInquiries(id, password);
+      } catch (err) {
+        loginError.style.display = 'block';
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign In';
+      }
+    });
+
+    refreshBtn.addEventListener('click', () => {
+      if (savedCreds) fetchInquiries(savedCreds.id, savedCreds.password);
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      savedCreds = null;
+      adminLoginForm.reset();
+      dashboardSection.style.display = 'none';
+      loginSection.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
