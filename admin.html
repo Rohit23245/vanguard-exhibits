@@ -51,6 +51,45 @@
       overflow-x: auto;
       box-shadow: var(--shadow-soft);
     }
+    .mobile-cards {
+      display: none;
+    }
+    .inquiry-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+    .inquiry-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .inquiry-meta-row {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .inquiry-meta-row strong {
+      color: var(--text-primary);
+    }
+    @media (max-width: 768px) {
+      .table-wrap {
+        display: none;
+      }
+      .mobile-cards {
+        display: block;
+      }
+      .admin-topbar h1 {
+        font-size: 1.8rem !important;
+      }
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -156,6 +195,7 @@
             </tbody>
           </table>
         </div>
+        <div id="mobileCards" class="mobile-cards"></div>
       </div>
     </div>
   </main>
@@ -168,6 +208,7 @@
     const loginError = document.getElementById('loginError');
     const loginBtn = document.getElementById('loginBtn');
     const inquiriesBody = document.getElementById('inquiriesBody');
+    const mobileCards = document.getElementById('mobileCards');
     const refreshBtn = document.getElementById('refreshBtn');
     const logoutBtn = document.getElementById('logoutBtn');
 
@@ -190,10 +231,12 @@
       const rows = data.inquiries || [];
       if (rows.length === 0) {
         inquiriesBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No inquiries yet.</td></tr>';
+        mobileCards.innerHTML = '<div class="inquiry-card" style="text-align: center; color: var(--text-muted);">No inquiries yet.</div>';
         return;
       }
 
-      inquiriesBody.innerHTML = rows.slice().reverse().map(row => `
+      const reversed = rows.slice().reverse();
+      inquiriesBody.innerHTML = reversed.map(row => `
         <tr>
           <td>${row.timestamp ? new Date(row.timestamp).toLocaleString() : '-'}</td>
           <td><strong>${row.name || '-'}</strong></td>
@@ -202,6 +245,21 @@
           <td><span class="badge-size">${row.size || '-'}</span></td>
           <td>${row.notes || '-'}</td>
         </tr>
+      `).join('');
+
+      mobileCards.innerHTML = reversed.map(row => `
+        <div class="inquiry-card">
+          <div class="inquiry-card-top">
+            <div>
+              <strong style="font-size: 1.05rem;">${row.name || '-'}</strong>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">${row.timestamp ? new Date(row.timestamp).toLocaleString() : '-'}</div>
+            </div>
+            <span class="badge-size">${row.size || '-'}</span>
+          </div>
+          <div class="inquiry-meta-row"><strong>Email:</strong> <a href="mailto:${row.email || ''}" style="color: var(--gold-hover);">${row.email || '-'}</a></div>
+          <div class="inquiry-meta-row"><strong>Event:</strong> ${row.event || '-'}</div>
+          <div class="inquiry-meta-row" style="margin-bottom: 0;"><strong>Notes:</strong> ${row.notes || '-'}</div>
+        </div>
       `).join('');
     }
 
