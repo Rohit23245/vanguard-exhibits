@@ -88,6 +88,26 @@
     </div>
   `;
 
+  if (!isAdminPage) {
+    // Public pages: Auto voice welcome message (no floating Voice Sales AI button)
+    const welcomeText = 'Welcome to BoothLoom! Sir, aap is website par yahan kya lene aaye hain? Hum aapko custom exhibition stall, live build tracking, 24/7 camera preview aur visitor analytics dete hain.';
+    let welcomed = false;
+    const speakWelcome = () => {
+      if (welcomed || !('speechSynthesis' in window)) return;
+      welcomed = true;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(welcomeText);
+      utter.lang = 'en-IN';
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+    };
+    setTimeout(speakWelcome, 1200);
+    document.addEventListener('click', speakWelcome, { once: true });
+    document.addEventListener('touchstart', speakWelcome, { once: true });
+    return;
+  }
+
+  // Admin page: Render Admin AI Assistant
   document.body.appendChild(fab);
   document.body.appendChild(panel);
 
