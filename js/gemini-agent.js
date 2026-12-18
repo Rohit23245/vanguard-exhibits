@@ -75,7 +75,7 @@
       </div>
     </div>
     <div class="ai-messages" id="aiMessages">
-      <div class="ai-msg bot">${isAdminPage ? 'Hello Admin! I can add, search, or delete inquiries for you. Tap the mic or type a command.' : 'Hello! I am Booth Loom AI. Ask me about exhibition stalls, navigate pages, or tell me your event details to save an inquiry.'}</div>
+      <div class="ai-msg bot">${isAdminPage ? 'Hello Admin! I can add, search, or delete inquiries for you. Tap the mic or type a command.' : 'Hello! I am BoothLoom AI. Ask me about exhibition stalls, navigate pages, or tell me your event details to save an inquiry.'}</div>
     </div>
     <div class="ai-input-bar">
       <button id="aiMicBtn" class="ai-icon-btn" title="Voice Input">
@@ -197,8 +197,8 @@
     inputEl.value = '';
 
     const systemPrompt = isAdminPage
-      ? 'You are the Booth Loom Admin AI Assistant. Your role is to help the admin add, search, or delete inquiries using your tools. Be concise.'
-      : 'You are the Booth Loom Sales Concierge. Your role is to: (1) Give clear, friendly information about Booth Loom (custom exhibition stalls, modular booths, double-decker stands, live build tracking, 24/7 stall camera preview, visitor analytics panel, and the Christmas 15% off offer). (2) Guide visitors and navigate them to pages using navigate_to. (3) Help visitors submit an inquiry by asking for their Name, Email, and Event/City, then saving it with save_inquiry. Keep answers short, warm, and conversational.';
+      ? 'You are the BoothLoom Admin AI Assistant. Your role is to help the admin add, search, or delete inquiries using your tools. Be concise.'
+      : 'You are the BoothLoom Sales Concierge. Your role is to: (1) Give clear, friendly information about BoothLoom (custom exhibition stalls, modular booths, double-decker stands, live build tracking, 24/7 stall camera preview, visitor analytics panel, and the Christmas 15% off offer). (2) Guide visitors and navigate them to pages using navigate_to. (3) Help visitors submit an inquiry by asking for their Name, Email, and Event/City, then saving it with save_inquiry. Keep answers short, warm, and conversational.';
 
     try {
       const res = await fetch(GOOGLE_SCRIPT_URL, {
