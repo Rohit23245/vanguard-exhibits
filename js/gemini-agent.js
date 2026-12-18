@@ -38,13 +38,13 @@
   const dock = document.createElement('div');
   dock.className = 'voice-dock';
   dock.innerHTML = `
-    <button id="voiceOrbBtn" class="voice-orb-btn" aria-label="Voice Assistant" title="Tap to Speak">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+    <button id="voiceOrbBtn" class="voice-orb-btn" aria-label="AI Voice Assistant" title="Talk to BoothLoom AI">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" fill="currentColor" stroke="none"/>
+        <path d="M4 17v2M8 15v6M16 15v6M20 17v2" stroke="currentColor" stroke-width="2"/>
       </svg>
     </button>
-    <div id="voiceMiniPill" class="voice-mini-pill">Tap orb to speak</div>
+    <div id="voiceMiniPill" class="voice-mini-pill show">Ask BoothLoom AI</div>
   `;
   document.body.appendChild(dock);
 
