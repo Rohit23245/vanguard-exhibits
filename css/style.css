@@ -217,9 +217,14 @@ img {
   background-color: var(--gold);
 }
 
-.nav-cta {
+.nav-links a.nav-cta {
   padding: 11px 24px;
   font-size: 0.88rem;
+  color: var(--bg-white);
+}
+
+.nav-links a.nav-cta:hover {
+  color: var(--bg-white);
 }
 
 .menu-toggle {
