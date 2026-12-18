@@ -60,11 +60,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeChristmasBtn = document.getElementById('closeChristmasBtn');
   const dismissChristmasBtn = document.getElementById('dismissChristmasBtn');
 
-  if (christmasModal && !sessionStorage.getItem('christmasOfferSeen')) {
+  if (christmasModal && !sessionStorage.getItem('christmasOfferV2')) {
     setTimeout(() => {
       christmasModal.classList.add('show');
-      sessionStorage.setItem('christmasOfferSeen', 'true');
-    }, 1800);
+      sessionStorage.setItem('christmasOfferV2', 'true');
+    }, 1500);
 
     const closePromo = () => christmasModal.classList.remove('show');
     if (closeChristmasBtn) closeChristmasBtn.addEventListener('click', closePromo);

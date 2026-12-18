@@ -1111,6 +1111,7 @@ img {
     display: none;
   }
   .hero-image-wrap {
+    order: -1;
     border-radius: 16px;
   }
   .hero-image-wrap img {
