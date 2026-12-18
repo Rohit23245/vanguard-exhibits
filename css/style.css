@@ -1014,9 +1014,10 @@ img {
   .grid-3 {
     display: flex;
     overflow-x: auto;
+    overflow-y: hidden;
     scroll-snap-type: x mandatory;
     gap: 16px;
-    padding-bottom: 12px;
+    padding: 8px 0 12px;
     -webkit-overflow-scrolling: touch;
   }
   .grid-3 > * {
