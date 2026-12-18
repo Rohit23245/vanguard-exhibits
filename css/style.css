@@ -951,6 +951,13 @@ img {
     padding-bottom: 12px;
     border-bottom: 1px solid var(--border-hairline);
   }
+  .nav-links a.active {
+    color: var(--gold-hover);
+    border-bottom-color: var(--gold);
+  }
+  .nav-links a.active::after {
+    display: none;
+  }
   .nav-links a.nav-cta {
     margin-top: 12px;
     text-align: center;
