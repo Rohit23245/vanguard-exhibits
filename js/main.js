@@ -55,10 +55,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Contact / Quote Form Handling (Google Sheets Integration)
+  // Contact / Quote Form Handling (Google Sheets Integration + Pop-up Modal)
   const quoteForm = document.getElementById('quoteForm');
   const formSuccess = document.getElementById('formSuccess');
+  const inquiryModal = document.getElementById('inquiryModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
   const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec';
+
+  if (inquiryModal && closeModalBtn) {
+    closeModalBtn.addEventListener('click', () => inquiryModal.classList.remove('show'));
+    inquiryModal.addEventListener('click', (e) => {
+      if (e.target === inquiryModal) inquiryModal.classList.remove('show');
+    });
+  }
 
   if (quoteForm && formSuccess) {
     quoteForm.addEventListener('submit', async (e) => {
@@ -83,11 +92,12 @@ document.addEventListener('DOMContentLoaded', () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        formSuccess.style.display = 'block';
         quoteForm.reset();
-        setTimeout(() => {
-          formSuccess.style.display = 'none';
-        }, 6000);
+        if (inquiryModal) {
+          inquiryModal.classList.add('show');
+        } else {
+          formSuccess.style.display = 'block';
+        }
       } catch (err) {
         alert('Something went wrong. Please try again or reach us on WhatsApp.');
       } finally {
