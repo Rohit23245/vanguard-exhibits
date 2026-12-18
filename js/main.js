@@ -55,16 +55,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Christmas Offer Pop-up (once per session on homepage)
+  // Christmas Offer Pop-up (shows on every page load/refresh)
   const christmasModal = document.getElementById('christmasModal');
   const closeChristmasBtn = document.getElementById('closeChristmasBtn');
   const dismissChristmasBtn = document.getElementById('dismissChristmasBtn');
 
-  if (christmasModal && !sessionStorage.getItem('christmasOfferV2')) {
+  if (christmasModal) {
     setTimeout(() => {
       christmasModal.classList.add('show');
-      sessionStorage.setItem('christmasOfferV2', 'true');
-    }, 1500);
+    }, 1200);
 
     const closePromo = () => christmasModal.classList.remove('show');
     if (closeChristmasBtn) closeChristmasBtn.addEventListener('click', closePromo);
