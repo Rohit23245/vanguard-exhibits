@@ -55,17 +55,45 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Contact / Quote Form Handling
+  // Contact / Quote Form Handling (Google Sheets Integration)
   const quoteForm = document.getElementById('quoteForm');
   const formSuccess = document.getElementById('formSuccess');
+  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec';
+
   if (quoteForm && formSuccess) {
-    quoteForm.addEventListener('submit', (e) => {
+    quoteForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      formSuccess.style.display = 'block';
-      quoteForm.reset();
-      setTimeout(() => {
-        formSuccess.style.display = 'none';
-      }, 6000);
+      const submitBtn = quoteForm.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        event: document.getElementById('event').value.trim(),
+        size: document.getElementById('size').value,
+        notes: document.getElementById('notes').value.trim()
+      };
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        formSuccess.style.display = 'block';
+        quoteForm.reset();
+        setTimeout(() => {
+          formSuccess.style.display = 'none';
+        }, 6000);
+      } catch (err) {
+        alert('Something went wrong. Please try again or reach us on WhatsApp.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
     });
   }
 });
