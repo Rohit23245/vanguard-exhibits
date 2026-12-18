@@ -71,7 +71,6 @@
         <small>${isAdminPage ? 'Voice + Lead Management' : 'Voice-to-Voice AI'}</small>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
-        <button id="aiKeyBtn" title="Set Gemini API Key" style="background:none;border:none;color:#b8862d;cursor:pointer;font-size:0.75rem;font-weight:700;">API Key</button>
         <button id="aiCloseBtn" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.3rem;">&times;</button>
       </div>
     </div>
@@ -97,14 +96,9 @@
   const sendBtn = document.getElementById('aiSendBtn');
   const micBtn = document.getElementById('aiMicBtn');
   const closeBtn = document.getElementById('aiCloseBtn');
-  const keyBtn = document.getElementById('aiKeyBtn');
 
   fab.addEventListener('click', () => panel.classList.toggle('open'));
   closeBtn.addEventListener('click', () => panel.classList.remove('open'));
-  keyBtn.addEventListener('click', () => {
-    const k = prompt('Enter your Gemini API Key (saved locally in your browser):', localStorage.getItem('gemini_api_key') || '');
-    if (k !== null) localStorage.setItem('gemini_api_key', k.trim());
-  });
 
   function addMsg(text, sender) {
     const div = document.createElement('div');
@@ -202,23 +196,18 @@
     addMsg(text, 'user');
     inputEl.value = '';
 
-    const apiKey = localStorage.getItem('gemini_api_key');
-    if (!apiKey) {
-      addMsg('Please click "API Key" in the top-right of this chat to enter your Gemini API key.', 'bot');
-      return;
-    }
-
     const systemPrompt = isAdminPage
       ? 'You are the Vanguard Exhibits Admin AI Assistant. Help the admin add, search, or delete inquiries using your tools. Be concise.'
       : 'You are the Vanguard Exhibits Sales Concierge. Answer questions about custom exhibition stalls, modular booths, live tracking & camera preview, and help users navigate pages or save their inquiry using your tools. Be concise and helpful.';
 
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text }] }],
+          action: 'gemini',
+          prompt: text,
+          systemPrompt: systemPrompt,
           tools: isAdminPage ? adminTools : userTools
         })
       });
@@ -233,7 +222,7 @@
         }
       }
     } catch (err) {
-      addMsg('Could not reach Gemini API. Please check your API key.', 'bot');
+      addMsg('Could not reach AI service. Please try again.', 'bot');
     }
   }
 
