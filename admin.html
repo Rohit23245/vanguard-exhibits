@@ -173,8 +173,23 @@
             <span class="section-tag">Live Google Sheets Sync</span>
             <h1 style="font-size: 2.2rem;">Website Inquiries</h1>
           </div>
-          <div style="flex: 1; max-width: 340px; min-width: 240px;">
-            <input type="search" id="searchInput" class="form-control" placeholder="Search by name, email, event..." />
+          <div style="flex: 1; max-width: 360px; min-width: 240px;">
+            <input type="search" id="searchInput" class="form-control" placeholder="Search name, email, event, notes..." style="border-radius: 50px; padding: 12px 20px;" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 24px; gap: 16px;">
+          <div class="card" style="padding: 20px 24px;">
+            <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); font-weight: 700;">Total Inquiries</div>
+            <div id="totalCount" style="font-size: 1.9rem; font-weight: 800; color: var(--text-primary); margin-top: 4px;">0</div>
+          </div>
+          <div class="card" style="padding: 20px 24px;">
+            <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); font-weight: 700;">Latest Lead</div>
+            <div id="latestLead" style="font-size: 1.15rem; font-weight: 700; color: var(--gold-hover); margin-top: 10px;">—</div>
+          </div>
+          <div class="card" style="padding: 20px 24px;">
+            <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); font-weight: 700;">Sync Status</div>
+            <div style="font-size: 1rem; font-weight: 700; color: #059669; margin-top: 10px;">&#9679; Connected to Google Sheets</div>
           </div>
         </div>
 
@@ -220,6 +235,8 @@
     const prevPageBtn = document.getElementById('prevPageBtn');
     const nextPageBtn = document.getElementById('nextPageBtn');
     const pageInfo = document.getElementById('pageInfo');
+    const totalCount = document.getElementById('totalCount');
+    const latestLead = document.getElementById('latestLead');
 
     let allRows = [];
     let filteredRows = [];
@@ -286,6 +303,8 @@
 
       allRows = (data.inquiries || []).slice().reverse();
       filteredRows = allRows;
+      totalCount.textContent = allRows.length;
+      latestLead.textContent = allRows.length > 0 ? (allRows[0].name || '—') : '—';
       currentPage = 1;
       renderPage();
     }
