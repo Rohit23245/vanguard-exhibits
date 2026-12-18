@@ -244,10 +244,11 @@
                 <th>Event &amp; City</th>
                 <th>Booth Size</th>
                 <th>Requirements</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody id="inquiriesBody">
-              <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading inquiries...</td></tr>
+              <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading inquiries...</td></tr>
             </tbody>
           </table>
         </div>
@@ -342,12 +343,12 @@
       nextPageBtn.disabled = currentPage >= totalPages;
 
       if (pageRows.length === 0) {
-        inquiriesBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No matching inquiries found.</td></tr>';
+        inquiriesBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No matching inquiries found.</td></tr>';
         mobileCards.innerHTML = '<div class="inquiry-card" style="text-align: center; color: var(--text-muted);">No matching inquiries found.</div>';
         return;
       }
 
-      inquiriesBody.innerHTML = pageRows.map(row => `
+      inquiriesBody.innerHTML = pageRows.map((row, idx) => `
         <tr>
           <td>${row.timestamp ? new Date(row.timestamp).toLocaleString() : '-'}</td>
           <td><strong>${row.name || '-'}</strong></td>
@@ -355,6 +356,7 @@
           <td>${row.event || '-'}</td>
           <td><span class="badge-size">${row.size || '-'}</span></td>
           <td>${row.notes || '-'}</td>
+          <td><button type="button" class="btn btn-outline delete-btn" data-ts="${row.timestamp || ''}" data-email="${row.email || ''}" style="padding: 6px 12px; font-size: 0.78rem; color: #b91c1c; border-color: #fecaca;">Delete</button></td>
         </tr>
       `).join('');
 
@@ -369,9 +371,39 @@
           </div>
           <div class="inquiry-meta-row"><strong>Email:</strong> <a href="mailto:${row.email || ''}" style="color: var(--gold-hover);">${row.email || '-'}</a></div>
           <div class="inquiry-meta-row"><strong>Event:</strong> ${row.event || '-'}</div>
-          <div class="inquiry-meta-row" style="margin-bottom: 0;"><strong>Notes:</strong> ${row.notes || '-'}</div>
+          <div class="inquiry-meta-row" style="margin-bottom: 12px;"><strong>Notes:</strong> ${row.notes || '-'}</div>
+          <button type="button" class="btn btn-outline delete-btn" data-ts="${row.timestamp || ''}" data-email="${row.email || ''}" style="width: 100%; padding: 8px 12px; font-size: 0.8rem; color: #b91c1c; border-color: #fecaca;">Delete Inquiry</button>
         </div>
       `).join('');
+
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this inquiry permanently from Google Sheet?')) return;
+          btn.disabled = true;
+          btn.textContent = 'Deleting...';
+          try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'delete',
+                id: savedCreds ? savedCreds.id : '',
+                password: savedCreds ? savedCreds.password : '',
+                timestamp: btn.getAttribute('data-ts'),
+                email: btn.getAttribute('data-email')
+              })
+            });
+            if (savedCreds) {
+              setTimeout(() => fetchInquiries(savedCreds.id, savedCreds.password), 800);
+            }
+          } catch (err) {
+            alert('Failed to delete inquiry.');
+            btn.disabled = false;
+            btn.textContent = 'Delete';
+          }
+        });
+      });
     }
 
     async function fetchInquiries(id, password) {
