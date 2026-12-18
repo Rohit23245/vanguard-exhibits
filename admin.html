@@ -138,7 +138,8 @@
         </span>
         <span class="logo-text"><span>Vanguard</span><small>Admin</small></span>
       </a>
-      <a href="index.html" class="btn btn-outline" style="padding: 10px 20px; font-size: 0.85rem;">Back to Website</a>
+      <a href="index.html" id="backToSiteBtn" class="btn btn-outline" style="padding: 10px 20px; font-size: 0.85rem;">Back to Website</a>
+      <button type="button" id="logoutBtn" class="btn btn-dark" style="display: none; padding: 10px 20px; font-size: 0.85rem;">Logout</button>
     </div>
   </nav>
 
@@ -172,9 +173,8 @@
             <span class="section-tag">Live Google Sheets Sync</span>
             <h1 style="font-size: 2.2rem;">Website Inquiries</h1>
           </div>
-          <div style="display: flex; gap: 12px;">
-            <button type="button" id="refreshBtn" class="btn btn-outline">Refresh</button>
-            <button type="button" id="logoutBtn" class="btn btn-dark">Logout</button>
+          <div style="flex: 1; max-width: 340px; min-width: 240px;">
+            <input type="search" id="searchInput" class="form-control" placeholder="Search by name, email, event..." />
           </div>
         </div>
 
@@ -196,6 +196,11 @@
           </table>
         </div>
         <div id="mobileCards" class="mobile-cards"></div>
+        <div id="paginationBar" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 12px; flex-wrap: wrap;">
+          <button type="button" id="prevPageBtn" class="btn btn-outline" style="padding: 10px 18px; font-size: 0.85rem;">&larr; Previous</button>
+          <span id="pageInfo" style="font-size: 0.88rem; color: var(--text-muted); font-weight: 600;">Page 1 of 1</span>
+          <button type="button" id="nextPageBtn" class="btn btn-outline" style="padding: 10px 18px; font-size: 0.85rem;">Next &rarr;</button>
+        </div>
       </div>
     </div>
   </main>
@@ -209,34 +214,35 @@
     const loginBtn = document.getElementById('loginBtn');
     const inquiriesBody = document.getElementById('inquiriesBody');
     const mobileCards = document.getElementById('mobileCards');
-    const refreshBtn = document.getElementById('refreshBtn');
+    const backToSiteBtn = document.getElementById('backToSiteBtn');
     const logoutBtn = document.getElementById('logoutBtn');
+    const searchInput = document.getElementById('searchInput');
+    const prevPageBtn = document.getElementById('prevPageBtn');
+    const nextPageBtn = document.getElementById('nextPageBtn');
+    const pageInfo = document.getElementById('pageInfo');
 
-    let savedCreds = null;
+    let allRows = [];
+    let filteredRows = [];
+    let currentPage = 1;
+    const perPage = 10;
 
-    async function fetchInquiries(id, password) {
-      loginError.style.display = 'none';
-      const url = `${GOOGLE_SCRIPT_URL}?id=${encodeURIComponent(id)}&password=${encodeURIComponent(password)}`;
-      const res = await fetch(url);
-      const data = await res.json();
+    function renderPage() {
+      const totalPages = Math.max(1, Math.ceil(filteredRows.length / perPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * perPage;
+      const pageRows = filteredRows.slice(start, start + perPage);
 
-      if (data.status === 'unauthorized') {
-        throw new Error('Unauthorized');
-      }
+      pageInfo.textContent = `Page ${currentPage} of ${totalPages} (${filteredRows.length} total)`;
+      prevPageBtn.disabled = currentPage <= 1;
+      nextPageBtn.disabled = currentPage >= totalPages;
 
-      savedCreds = { id, password };
-      loginSection.style.display = 'none';
-      dashboardSection.style.display = 'block';
-
-      const rows = data.inquiries || [];
-      if (rows.length === 0) {
-        inquiriesBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No inquiries yet.</td></tr>';
-        mobileCards.innerHTML = '<div class="inquiry-card" style="text-align: center; color: var(--text-muted);">No inquiries yet.</div>';
+      if (pageRows.length === 0) {
+        inquiriesBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No matching inquiries found.</td></tr>';
+        mobileCards.innerHTML = '<div class="inquiry-card" style="text-align: center; color: var(--text-muted);">No matching inquiries found.</div>';
         return;
       }
 
-      const reversed = rows.slice().reverse();
-      inquiriesBody.innerHTML = reversed.map(row => `
+      inquiriesBody.innerHTML = pageRows.map(row => `
         <tr>
           <td>${row.timestamp ? new Date(row.timestamp).toLocaleString() : '-'}</td>
           <td><strong>${row.name || '-'}</strong></td>
@@ -247,7 +253,7 @@
         </tr>
       `).join('');
 
-      mobileCards.innerHTML = reversed.map(row => `
+      mobileCards.innerHTML = pageRows.map(row => `
         <div class="inquiry-card">
           <div class="inquiry-card-top">
             <div>
@@ -262,6 +268,55 @@
         </div>
       `).join('');
     }
+
+    async function fetchInquiries(id, password) {
+      loginError.style.display = 'none';
+      const url = `${GOOGLE_SCRIPT_URL}?id=${encodeURIComponent(id)}&password=${encodeURIComponent(password)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.status === 'unauthorized') {
+        throw new Error('Unauthorized');
+      }
+
+      loginSection.style.display = 'none';
+      dashboardSection.style.display = 'block';
+      backToSiteBtn.style.display = 'none';
+      logoutBtn.style.display = 'inline-flex';
+
+      allRows = (data.inquiries || []).slice().reverse();
+      filteredRows = allRows;
+      currentPage = 1;
+      renderPage();
+    }
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      filteredRows = allRows.filter(r =>
+        (r.name || '').toLowerCase().includes(q) ||
+        (r.email || '').toLowerCase().includes(q) ||
+        (r.event || '').toLowerCase().includes(q) ||
+        (r.size || '').toLowerCase().includes(q) ||
+        (r.notes || '').toLowerCase().includes(q)
+      );
+      currentPage = 1;
+      renderPage();
+    });
+
+    prevPageBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderPage();
+      }
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+      const totalPages = Math.ceil(filteredRows.length / perPage);
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderPage();
+      }
+    });
 
     adminLoginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -280,15 +335,15 @@
       }
     });
 
-    refreshBtn.addEventListener('click', () => {
-      if (savedCreds) fetchInquiries(savedCreds.id, savedCreds.password);
-    });
-
     logoutBtn.addEventListener('click', () => {
-      savedCreds = null;
+      allRows = [];
+      filteredRows = [];
+      searchInput.value = '';
       adminLoginForm.reset();
       dashboardSection.style.display = 'none';
       loginSection.style.display = 'block';
+      logoutBtn.style.display = 'none';
+      backToSiteBtn.style.display = 'inline-flex';
     });
   </script>
 </body>
