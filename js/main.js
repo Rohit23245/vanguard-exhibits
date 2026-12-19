@@ -55,6 +55,39 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Subtle Falling Snowflakes (Christmas & Winter Feel)
+  const snowCanvas = document.createElement('canvas');
+  snowCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1500;';
+  document.body.appendChild(snowCanvas);
+  const sCtx = snowCanvas.getContext('2d');
+  let sw = (snowCanvas.width = window.innerWidth);
+  let sh = (snowCanvas.height = window.innerHeight);
+  window.addEventListener('resize', () => {
+    sw = snowCanvas.width = window.innerWidth;
+    sh = snowCanvas.height = window.innerHeight;
+  });
+  const flakes = Array.from({ length: 38 }, () => ({
+    x: Math.random() * sw,
+    y: Math.random() * sh,
+    r: Math.random() * 2.5 + 1.2,
+    d: Math.random() * 0.8 + 0.4
+  }));
+  function drawSnow() {
+    sCtx.clearRect(0, 0, sw, sh);
+    sCtx.fillStyle = 'rgba(212, 175, 105, 0.45)';
+    sCtx.beginPath();
+    flakes.forEach(f => {
+      sCtx.moveTo(f.x, f.y);
+      sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      f.y += f.d;
+      f.x += Math.sin(f.y * 0.015) * 0.35;
+      if (f.y > sh) { f.y = -5; f.x = Math.random() * sw; }
+    });
+    sCtx.fill();
+    requestAnimationFrame(drawSnow);
+  }
+  drawSnow();
+
   // Christmas Offer Pop-up (shows on every page load/refresh)
   const christmasModal = document.getElementById('christmasModal');
   const closeChristmasBtn = document.getElementById('closeChristmasBtn');
