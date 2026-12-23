@@ -244,10 +244,10 @@ img {
   min-height: 92vh;
   display: flex;
   align-items: center;
-  background-color: var(--bg-gallery);
+  background-color: #ffffff;
   background-image:
-    radial-gradient(at 90% 10%, rgba(139, 0, 0, 0.12) 0px, transparent 60%),
-    radial-gradient(at 10% 90%, rgba(197, 160, 89, 0.08) 0px, transparent 60%);
+    radial-gradient(at 85% 15%, rgba(184, 134, 45, 0.06) 0px, transparent 55%),
+    linear-gradient(180deg, #ffffff 0%, #fafaf9 100%);
   padding: 140px 0 90px;
   border-bottom: 1px solid var(--border-hairline);
 }
