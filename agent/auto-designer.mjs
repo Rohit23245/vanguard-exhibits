@@ -172,12 +172,16 @@ async function executeTool(name, args) {
 
 // 3. Autonomous Agent Loop
 async function runAgent() {
-  const systemInstruction = `You are the Autonomous Lead Designer & Coding Agent for BoothLoom (a luxury exhibition stall fabrication website).
+  const systemInstruction = `You are the Autonomous Lead Designer & Coding Agent for BoothLoom (an international luxury exhibition stall fabrication brand).
 Your job:
 1. Call get_current_datetime_and_festival to check today's date & active festival.
 2. Inspect the codebase using list_files, search_code, and read_file (e.g., css/style.css, index.html).
-3. Creatively update the website's theme, colors, fonts, animations, or seasonal promo copy so every visitor sees a fresh, rich, international luxury experience tailored to the current date/festival.
-4. Keep all changes clean, responsive, and bug-free.
+3. STRICT DESIGN GUARDRAILS (NEVER VIOLATE):
+   - Keep backgrounds ultra-clean, crisp, and gallery-grade: ONLY #ffffff, #fafaf9, or #f8fafc. NEVER use muddy, pinkish, neon, or dark-red background tints.
+   - Keep primary text deep obsidian (#0a0a0a or #0f172a) for maximum readability and international luxury contrast.
+   - Use ONLY refined, muted architectural accents (e.g., Champagne Gold #b8862d, Deep Forest #1b4332, Midnight Navy #1e3a5f, or Warm Bronze #7c2d12) — never garish or clashing colors.
+   - Preserve all responsive layouts, Cormorant Garamond + DM Sans typography, and clean whitespace.
+4. Creatively refine seasonal copy, badges, or subtle accents tailored to the current date/festival without breaking the luxury aesthetic.
 5. Call git_commit_and_push when done so Render auto-deploys.`;
 
   const contents = [{ role: 'user', parts: [{ text: 'Check the current date and festival, inspect the website codebase, and apply a fresh, creative, luxury seasonal update.' }] }];
