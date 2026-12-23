@@ -4,18 +4,34 @@
 
   const style = document.createElement('style');
   style.textContent = `
+    @keyframes orbHalo {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes orbBreath {
+      0%, 100% { box-shadow: 0 8px 24px rgba(184, 134, 45, 0.35), 0 0 0 0 rgba(184, 134, 45, 0.4); }
+      50% { box-shadow: 0 10px 30px rgba(184, 134, 45, 0.55), 0 0 0 8px rgba(184, 134, 45, 0); }
+    }
     .voice-dock {
       position: fixed; bottom: 20px; left: 20px; z-index: 1001;
       display: flex; align-items: center; gap: 12px;
       font-family: 'DM Sans', sans-serif;
     }
     .voice-orb-btn {
-      width: 56px; height: 56px; border-radius: 50%; border: 2px solid #b8862d;
-      background: radial-gradient(circle at 35% 35%, #f5efe2, #b8862d 60%, #0a0a0a 100%);
+      position: relative;
+      width: 60px; height: 60px; border-radius: 50%; border: none;
+      background: radial-gradient(circle at 30% 25%, #fff7e6 0%, #d4af37 32%, #9a6f22 68%, #0a0a0a 100%);
       color: #0a0a0a; cursor: pointer; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 24px rgba(10, 10, 10, 0.25);
+      animation: orbBreath 2.8s infinite ease-in-out;
       transition: transform 0.08s ease-out, box-shadow 0.15s ease;
       will-change: transform;
+    }
+    .voice-orb-btn::before {
+      content: '';
+      position: absolute; inset: -3px; border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0deg, #f5efe2 90deg, #b8862d 180deg, transparent 270deg);
+      z-index: -1;
+      animation: orbHalo 4s linear infinite;
     }
     .voice-orb-btn.speaking {
       border-color: #10b981;
@@ -39,12 +55,13 @@
   dock.className = 'voice-dock';
   dock.innerHTML = `
     <button id="voiceOrbBtn" class="voice-orb-btn" aria-label="AI Voice Assistant" title="Talk to BoothLoom AI">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" fill="currentColor" stroke="none"/>
-        <path d="M4 17v2M8 15v6M16 15v6M20 17v2" stroke="currentColor" stroke-width="2"/>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.5L14.2 8.3L20 10.5L14.2 12.7L12 18.5L9.8 12.7L4 10.5L9.8 8.3L12 2.5Z" fill="#0a0a0a"/>
+        <circle cx="18.5" cy="5.5" r="1.4" fill="#0a0a0a"/>
+        <path d="M5.5 18.5L6.3 20.2L8 21L6.3 21.8L5.5 23.5L4.7 21.8L3 21L4.7 20.2L5.5 18.5Z" fill="#0a0a0a"/>
       </svg>
     </button>
-    <div id="voiceMiniPill" class="voice-mini-pill show">Ask BoothLoom AI</div>
+    <div id="voiceMiniPill" class="voice-mini-pill"></div>
   `;
   document.body.appendChild(dock);
 
