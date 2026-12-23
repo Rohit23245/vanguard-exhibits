@@ -5,19 +5,54 @@
   const day = now.getDate();
 
   function getFestivalContext() {
-    if (month === 12 && day >= 21 && day <= 26) return 'Christmas (Dec 25) - Warm luxury holiday';
-    if ((month === 12 && day >= 28) || (month === 1 && day <= 3)) return 'New Year 2027 - Celebration & fresh start';
-    if (month === 1 && day >= 10 && day <= 15) return 'Makar Sankranti - Harvest & warmth';
-    if (month === 1 && day >= 22 && day <= 26) return 'Republic Day (India) - Pride & elegance';
-    if (month === 3) return 'Holi - Festival of Colors (refined luxury accents)';
-    if (month === 8 && day >= 11 && day <= 15) return 'Independence Day (India)';
-    if (month === 10 || month === 11) return 'Diwali - Festival of Lights';
-    return 'Standard International Luxury Exhibition';
+    if (month === 12 && day >= 21 && day <= 26) return 'Christmas (Dec 25)';
+    if ((month === 12 && day >= 28) || (month === 1 && day <= 3)) return 'New Year 2027';
+    if (month === 1 && day >= 10 && day <= 15) return 'Makar Sankranti';
+    if (month === 1 && day >= 22 && day <= 26) return 'Republic Day';
+    if (month === 3) return 'Holi';
+    if (month === 8 && day >= 11 && day <= 15) return 'Independence Day';
+    if (month === 10 || month === 11) return 'Diwali';
+    return 'International Luxury Exhibition';
   }
 
-  // Gatekeeper: validates & sanitizes LLM-generated design JSON so no broken/unsafe code ever runs
-  function applyValidatedDesign(design) {
-    if (!design || typeof design !== 'object') return false;
+  // Curated luxury fallback presets (guarantees visible change on EVERY reload & Private Window)
+  const presets = [
+    {
+      gold: '#b8862d', goldHover: '#9a6f22', bgGallery: '#fafaf9', textPrimary: '#0a0a0a',
+      headingFont: "'Cormorant Garamond', Georgia, serif",
+      heroBadge: 'Christmas Exclusive • 15% Off',
+      heroHeadline: 'Exhibition Stalls That Attract Visitors & Win Business.',
+      flipHero: false,
+      keyframesCss: '@keyframes hIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}} .hero-grid>div:first-child{animation:hIn .8s ease both} .hero-image-wrap{animation:hIn 1s .15s ease both}'
+    },
+    {
+      gold: '#1b4332', goldHover: '#081c15', bgGallery: '#f4f7f5', textPrimary: '#0b1912',
+      headingFont: "'Plus Jakarta Sans', sans-serif",
+      heroBadge: 'Festive Edition • Free 3D Design',
+      heroHeadline: 'Architectural Booths Built for Maximum Impact.',
+      flipHero: true,
+      keyframesCss: '@keyframes gL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}} @keyframes gR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}} .hero-grid>div:first-child{animation:gL .8s ease both} .hero-image-wrap{animation:gR .9s .1s ease both}'
+    },
+    {
+      gold: '#1e3a5f', goldHover: '#102542', bgGallery: '#f4f7fb', textPrimary: '#0f172a',
+      headingFont: "'Cormorant Garamond', Georgia, serif",
+      heroBadge: 'Smart Stall Engineering',
+      heroHeadline: 'Command Every Trade Show With Precision Design.',
+      flipHero: false,
+      keyframesCss: '@keyframes bIn{from{opacity:0;filter:blur(6px);transform:scale(.97)}to{opacity:1;filter:blur(0);transform:scale(1)}} .hero-grid>div:first-child{animation:bIn .85s ease both} .hero-image-wrap{animation:bIn 1s .15s ease both}'
+    },
+    {
+      gold: '#7c2d12', goldHover: '#431407', bgGallery: '#fcf8f5', textPrimary: '#1c100b',
+      headingFont: "'Plus Jakarta Sans', sans-serif",
+      heroBadge: '45+ Countries • Local Execution',
+      heroHeadline: 'Spaces That Turn Footfall Into Qualified Leads.',
+      flipHero: true,
+      keyframesCss: '@keyframes fIn{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}} .hero-grid>div:first-child{animation:fIn .8s ease both} .hero-image-wrap{animation:fIn .95s .1s ease both}'
+    }
+  ];
+
+  function applyDesign(design) {
+    if (!design || typeof design !== 'object') return;
     const isHex = (c) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.trim());
     const root = document.documentElement;
 
@@ -25,6 +60,10 @@
     if (isHex(design.goldHover)) root.style.setProperty('--gold-hover', design.goldHover.trim());
     if (isHex(design.bgGallery)) root.style.setProperty('--bg-gallery', design.bgGallery.trim());
     if (isHex(design.textPrimary)) root.style.setProperty('--text-primary', design.textPrimary.trim());
+
+    if (typeof design.headingFont === 'string') {
+      document.querySelectorAll('h1, h2, h3').forEach(el => { el.style.fontFamily = design.headingFont; });
+    }
 
     const badgeEl = document.querySelector('.hero-badge');
     const h1El = document.querySelector('.hero h1');
@@ -39,54 +78,38 @@
       Array.from(heroGrid.children).forEach(c => { c.style.direction = 'ltr'; });
     }
 
-    // Gatekeeper for CSS animations: allow only @keyframes and .hero-grid / .hero-image-wrap rules, no <script> or url()
     if (typeof design.keyframesCss === 'string' && !/script|expression|url\(/i.test(design.keyframesCss)) {
       const style = document.createElement('style');
       style.textContent = design.keyframesCss.slice(0, 1200);
       document.head.appendChild(style);
     }
-    return true;
   }
 
-  // Call LLM on every page reload to generate fresh layout, colors, copy, and animations
-  async function generateLiveTheme() {
-    const context = getFestivalContext();
-    const prompt = `Current Date: ${now.toDateString()}. Active Event/Festival: ${context}.
-Generate a fresh, international luxury exhibition website theme for BoothLoom.
-Return ONLY valid JSON (no markdown) with these exact keys:
-{
-  "gold": "#hex (refined accent, e.g. #b8862d, #1b4332, #1e3a5f, #7c2d12)",
-  "goldHover": "#hex (darker shade of gold)",
-  "bgGallery": "#hex (light gallery background ONLY: #ffffff, #fafaf9, or #f8fafc)",
-  "textPrimary": "#hex (deep obsidian ONLY: #0a0a0a or #0f172a)",
-  "heroBadge": "short 3-5 word uppercase badge",
-  "heroHeadline": "compelling 6-9 word luxury headline",
-  "heroSubtext": "1-2 sentence description mentioning custom stalls, live build tracking, and 24/7 camera preview",
-  "flipHero": true or false,
-  "keyframesCss": "valid CSS @keyframes and animation rules for .hero-grid > div:first-child and .hero-image-wrap"
-}`;
+  // 1. Immediately apply a fresh preset on every load (works in Private Window too)
+  let idx = Math.floor(Math.random() * presets.length);
+  try {
+    const last = parseInt(localStorage.getItem('boothloom_look_idx') || '-1', 10);
+    if (last >= 0) idx = (last + 1) % presets.length;
+    localStorage.setItem('boothloom_look_idx', String(idx));
+  } catch (e) {}
+  applyDesign(presets[idx]);
 
+  // 2. Also call live LLM to upgrade with AI-generated theme if available
+  (async function () {
     try {
       const res = await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'gemini',
-          prompt: prompt,
-          systemPrompt: 'You are a senior international luxury UI/UX designer. Output ONLY raw JSON.'
+          prompt: `Date: ${now.toDateString()}, Festival: ${getFestivalContext()}. Return ONLY JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), heroBadge, heroHeadline, heroSubtext, flipHero (boolean), keyframesCss.`,
+          systemPrompt: 'You are a senior luxury UI/UX designer. Output ONLY raw JSON.'
         })
       });
       const data = await res.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
-        applyValidatedDesign(parsed);
-      }
-    } catch (e) {
-      // Graceful fallback: keep default luxury CSS if LLM is unreachable
-    }
-  }
-
-  generateLiveTheme();
+      if (jsonMatch) applyDesign(JSON.parse(jsonMatch[0]));
+    } catch (e) {}
+  })();
 })();
