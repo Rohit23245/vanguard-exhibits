@@ -1,23 +1,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;500;600;700&display=swap');
 
 :root {
-  --bg-gallery: #fafaf9;
+  --bg-gallery: #fefcfc; /* Slight crimson warmth */
   --bg-white: #ffffff;
-  --bg-subtle: #f4f4f5;
-  --text-primary: #0a0a0a;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
-  --gold: #b8862d;
-  --gold-light: #f5efe2;
-  --gold-hover: #9a6f22;
-  --border-hairline: #e4e4e7;
+  --bg-subtle: #fcf8f8;
+  --text-primary: #1a0f0f;
+  --text-secondary: #523f3f;
+  --text-muted: #716060;
+  --gold: #c5a059; /* Champagne Gold */
+  --gold-light: #f9f4e8;
+  --gold-hover: #a67c00;
+  --crimson: #8b0000;
+  --border-hairline: #e4dcdc;
   --radius-sm: 4px;
   --radius-md: 12px;
   --radius-lg: 20px;
-  --shadow-soft: 0 12px 32px -8px rgba(10, 10, 10, 0.06);
-  --shadow-luxury: 0 30px 60px -15px rgba(10, 10, 10, 0.14);
+  --shadow-soft: 0 12px 32px -8px rgba(139, 0, 0, 0.08);
+  --shadow-luxury: 0 30px 60px -15px rgba(139, 0, 0, 0.16);
   --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 
 * {
   margin: 0;
@@ -244,8 +246,8 @@ img {
   align-items: center;
   background-color: var(--bg-gallery);
   background-image:
-    radial-gradient(at 90% 10%, rgba(184, 134, 45, 0.08) 0px, transparent 50%),
-    radial-gradient(at 10% 90%, rgba(10, 10, 10, 0.03) 0px, transparent 50%);
+    radial-gradient(at 90% 10%, rgba(139, 0, 0, 0.12) 0px, transparent 60%),
+    radial-gradient(at 10% 90%, rgba(197, 160, 89, 0.08) 0px, transparent 60%);
   padding: 140px 0 90px;
   border-bottom: 1px solid var(--border-hairline);
 }

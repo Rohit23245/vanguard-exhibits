@@ -4,7 +4,7 @@ import { execSync } from 'child_process';
 
 const ROOT_DIR = path.resolve(process.cwd(), '..');
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
 
 if (!GEMINI_API_KEY) {
   console.error('Error: Set GEMINI_API_KEY environment variable before running.');
