@@ -89,15 +89,29 @@
   }
 
   async function startVoiceSession() {
-    let apiKey = localStorage.getItem('gemini_voice_key') || '';
-    if (!apiKey) {
-      apiKey = (prompt('Enter your Gemini Live API Key:') || '').trim();
-      if (!apiKey) return;
-      localStorage.setItem('gemini_voice_key', apiKey);
-    }
-
     showStatus('Connecting to BoothLoom AI...');
     orbBtn.classList.add('active');
+
+    let apiKey = sessionStorage.getItem('gemini_voice_key') || localStorage.getItem('gemini_voice_key') || '';
+    if (!apiKey) {
+      try {
+        const keyRes = await fetch('https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'get_voice_key' })
+        });
+        const keyData = await keyRes.json();
+        if (keyData.key) {
+          apiKey = keyData.key;
+          sessionStorage.setItem('gemini_voice_key', apiKey);
+        }
+      } catch (e) {}
+    }
+    if (!apiKey) {
+      showStatus('Voice key not configured in Apps Script');
+      setTimeout(stopVoiceSession, 2500);
+      return;
+    }
     audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
     nextPlayTime = audioCtx.currentTime;
 
