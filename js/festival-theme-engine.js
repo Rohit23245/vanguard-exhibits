@@ -148,7 +148,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'gemini',
-          prompt: `Date: ${now.toDateString()}, Active Event/Festival: ${getFestivalContext()}. Never forget the active event context, but invent a fresh creative variation. Return ONLY JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), heroBadge, heroHeadline, heroSubtext, flipHero (boolean), particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor ("rgba(...)"), keyframesCss.`,
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Active Event/Festival: ${getFestivalContext()}. Never forget the active event context, but invent a COMPLETELY NEW, unique creative CSS animation (e.g. 3D perspective tilt, Ken Burns zoom, spring cascade, or glass shimmer) — never repeat old ones. Return ONLY JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), heroBadge, heroHeadline, heroSubtext, flipHero (boolean), particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor ("rgba(...)"), keyframesCss.`,
           systemPrompt: 'You are a senior luxury UI/UX designer. Output ONLY raw JSON.'
         })
       });
