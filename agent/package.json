@@ -1,0 +1,9 @@
+{
+  "name": "boothloom-autonomous-agent",
+  "version": "1.0.0",
+  "description": "Autonomous LLM Coding & Seasonal Theme Agent for BoothLoom",
+  "type": "module",
+  "scripts": {
+    "start": "node auto-designer.mjs"
+  }
+}
