@@ -23,6 +23,7 @@
       heroBadge: 'Christmas Exclusive • 15% Off',
       heroHeadline: 'Exhibition Stalls That Attract Visitors & Win Business.',
       flipHero: false,
+      particleStyle: 'snow', particleColor: 'rgba(184, 134, 45, 0.45)',
       keyframesCss: '@keyframes hIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}} .hero-grid>div:first-child{animation:hIn .8s ease both} .hero-image-wrap{animation:hIn 1s .15s ease both}'
     },
     {
@@ -31,6 +32,7 @@
       heroBadge: 'Festive Edition • Free 3D Design',
       heroHeadline: 'Architectural Booths Built for Maximum Impact.',
       flipHero: true,
+      particleStyle: 'stars', particleColor: 'rgba(27, 67, 50, 0.4)',
       keyframesCss: '@keyframes gL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}} @keyframes gR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}} .hero-grid>div:first-child{animation:gL .8s ease both} .hero-image-wrap{animation:gR .9s .1s ease both}'
     },
     {
@@ -39,6 +41,7 @@
       heroBadge: 'Smart Stall Engineering',
       heroHeadline: 'Command Every Trade Show With Precision Design.',
       flipHero: false,
+      particleStyle: 'confetti', particleColor: 'rgba(30, 58, 95, 0.35)',
       keyframesCss: '@keyframes bIn{from{opacity:0;filter:blur(6px);transform:scale(.97)}to{opacity:1;filter:blur(0);transform:scale(1)}} .hero-grid>div:first-child{animation:bIn .85s ease both} .hero-image-wrap{animation:bIn 1s .15s ease both}'
     },
     {
@@ -47,6 +50,7 @@
       heroBadge: '45+ Countries • Local Execution',
       heroHeadline: 'Spaces That Turn Footfall Into Qualified Leads.',
       flipHero: true,
+      particleStyle: 'embers', particleColor: 'rgba(184, 134, 45, 0.5)',
       keyframesCss: '@keyframes fIn{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}} .hero-grid>div:first-child{animation:fIn .8s ease both} .hero-image-wrap{animation:fIn .95s .1s ease both}'
     }
   ];
@@ -83,6 +87,48 @@
       style.textContent = design.keyframesCss.slice(0, 1200);
       document.head.appendChild(style);
     }
+
+    if (typeof design.particleStyle === 'string') {
+      startParticles(design.particleStyle, design.particleColor || 'rgba(184, 134, 45, 0.45)');
+    }
+  }
+
+  let particleRaf = null;
+  function startParticles(styleType, color) {
+    let canvas = document.getElementById('ambientParticleCanvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.id = 'ambientParticleCanvas';
+      canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1500;';
+      document.body.appendChild(canvas);
+    }
+    if (particleRaf) cancelAnimationFrame(particleRaf);
+    const ctx = canvas.getContext('2d');
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    const items = Array.from({ length: 34 }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 3 + 1.5, d: Math.random() * 0.9 + 0.35
+    }));
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = color;
+      items.forEach(p => {
+        ctx.beginPath();
+        if (styleType === 'confetti') {
+          ctx.fillRect(p.x, p.y, p.r * 2.2, p.r * 1.1);
+        } else {
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        p.y += styleType === 'embers' ? -p.d : p.d;
+        p.x += Math.sin(p.y * 0.015) * 0.4;
+        if (p.y > h) { p.y = -6; p.x = Math.random() * w; }
+        if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
+      });
+      particleRaf = requestAnimationFrame(draw);
+    }
+    draw();
   }
 
   // 1. Immediately apply a fresh preset on every load (works in Private Window too)
@@ -102,7 +148,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'gemini',
-          prompt: `Date: ${now.toDateString()}, Festival: ${getFestivalContext()}. Return ONLY JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), heroBadge, heroHeadline, heroSubtext, flipHero (boolean), keyframesCss.`,
+          prompt: `Date: ${now.toDateString()}, Active Event/Festival: ${getFestivalContext()}. Never forget the active event context, but invent a fresh creative variation. Return ONLY JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), heroBadge, heroHeadline, heroSubtext, flipHero (boolean), particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor ("rgba(...)"), keyframesCss.`,
           systemPrompt: 'You are a senior luxury UI/UX designer. Output ONLY raw JSON.'
         })
       });
