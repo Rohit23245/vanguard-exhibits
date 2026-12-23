@@ -55,6 +55,50 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Interactive Stand Planner & Price Calculator
+  const sideBtns = document.querySelectorAll('.side-btn');
+  const sizeSlider = document.getElementById('stallSizeSlider');
+  const sizeLabel = document.getElementById('stallSizeLabel');
+  const priceDisplay = document.getElementById('stallPriceDisplay');
+  const waPlanBtn = document.getElementById('whatsappPlanBtn');
+  const wallBack = document.getElementById('wallBack');
+  const wallLeft = document.getElementById('wallLeft');
+  const wallRight = document.getElementById('wallRight');
+
+  if (sizeSlider && priceDisplay) {
+    let openSides = 3;
+    const ratePerSqm = 8500;
+
+    function updatePlanner() {
+      const sqm = parseInt(sizeSlider.value, 10);
+      const dim = Math.round(Math.sqrt(sqm) * 10) / 10;
+      const price = sqm * ratePerSqm;
+      sizeLabel.textContent = `${dim} × ${dim} m, ${sqm} sqm`;
+      priceDisplay.textContent = `₹${price.toLocaleString('en-IN')}`;
+
+      if (wallBack) wallBack.style.display = openSides <= 3 ? 'block' : 'none';
+      if (wallLeft) wallLeft.style.display = openSides <= 2 ? 'block' : 'none';
+      if (wallRight) wallRight.style.display = openSides === 1 ? 'block' : 'none';
+
+      if (waPlanBtn) {
+        const msg = `Hi BoothLoom! I'm planning a ${sqm} sqm exhibition stall (${openSides} side${openSides > 1 ? 's' : ''} open). Estimated starting price: ₹${price.toLocaleString('en-IN')}. Please share a 3D design proposal.`;
+        waPlanBtn.href = `https://wa.me/919198982231?text=${encodeURIComponent(msg)}`;
+      }
+    }
+
+    sideBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sideBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        openSides = parseInt(btn.getAttribute('data-sides'), 10);
+        updatePlanner();
+      });
+    });
+
+    sizeSlider.addEventListener('input', updatePlanner);
+    updatePlanner();
+  }
+
   // Subtle Falling Snowflakes (Christmas & Winter Feel)
   const snowCanvas = document.createElement('canvas');
   snowCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1500;';

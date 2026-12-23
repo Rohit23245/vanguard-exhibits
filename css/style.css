@@ -910,6 +910,85 @@ img {
   color: var(--text-muted);
 }
 
+/* Interactive Stand Planner & Price Calculator */
+.planner-section {
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border-hairline);
+}
+.planner-card {
+  background: var(--bg-gallery);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 48px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 48px;
+  align-items: center;
+  box-shadow: var(--shadow-soft);
+}
+.sides-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.side-btn {
+  padding: 12px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-white);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: center;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.side-btn strong { display: block; font-size: 0.9rem; }
+.side-btn span { font-size: 0.72rem; color: var(--text-muted); }
+.side-btn.active {
+  background: var(--text-primary);
+  color: var(--bg-white);
+  border-color: var(--text-primary);
+}
+.side-btn.active span { color: var(--gold-light); }
+.size-slider {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+  margin: 12px 0 24px;
+}
+.planner-price {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+  margin: 4px 0 8px;
+}
+.planner-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-white);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  min-height: 320px;
+}
+@media (max-width: 768px) {
+  .planner-card {
+    grid-template-columns: 1fr;
+    padding: 24px;
+    gap: 28px;
+  }
+  .sides-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .planner-price {
+    font-size: 2.2rem;
+  }
+}
+
 /* Floating WhatsApp & Call Buttons */
 .floating-contact {
   position: fixed;

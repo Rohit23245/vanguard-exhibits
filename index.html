@@ -129,6 +129,56 @@
     </div>
   </section>
 
+  <!-- Section 2.5: Interactive Stand Planner & Price Calculator -->
+  <section class="section planner-section" id="stand-planner">
+    <div class="container">
+      <div class="planner-card">
+        <div>
+          <span class="section-tag">Instant Cost Estimator</span>
+          <h2 style="font-size: 2.3rem; margin-bottom: 10px;">Plan Your Stand</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 24px;">Choose the space you have booked to preview the 3D footprint and starting price.</p>
+
+          <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 10px;">How many sides are open?</div>
+          <div class="sides-grid">
+            <button type="button" class="side-btn" data-sides="1"><strong>1 Side</strong><span>Row</span></button>
+            <button type="button" class="side-btn" data-sides="2"><strong>2 Sides</strong><span>Corner</span></button>
+            <button type="button" class="side-btn active" data-sides="3"><strong>3 Sides</strong><span>Peninsula</span></button>
+            <button type="button" class="side-btn" data-sides="4"><strong>4 Sides</strong><span>Island</span></button>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700;">
+            <span>Stall Size:</span>
+            <span id="stallSizeLabel" style="color: var(--gold-hover);">3 &times; 3 m, 9 sqm</span>
+          </div>
+          <input type="range" id="stallSizeSlider" class="size-slider" min="9" max="100" step="3" value="9" />
+
+          <div style="font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700;">Starting from</div>
+          <div id="stallPriceDisplay" class="planner-price">&#8377;76,500</div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 22px;">Based on &#8377;8,500 per sqm. Final price depends on design, materials &amp; venue.</p>
+
+          <a id="whatsappPlanBtn" href="https://wa.me/919198982231" target="_blank" rel="noopener" class="btn btn-primary">Send This Plan on WhatsApp</a>
+        </div>
+
+        <div class="planner-visual">
+          <svg id="isoFootprintSvg" viewBox="0 0 300 240" width="100%" style="max-width: 300px;">
+            <!-- Isometric Floor -->
+            <polygon points="150,110 260,165 150,220 40,165" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1.5"/>
+            <!-- Back Wall (always visible except 4-side island) -->
+            <polygon id="wallBack" points="150,30 260,85 260,165 150,110" fill="#0a0a0a"/>
+            <!-- Left Wall (visible for 1-side & 2-side) -->
+            <polygon id="wallLeft" points="40,85 150,30 150,110 40,165" fill="#27272a" style="display:none;"/>
+            <!-- Right Wall (visible for 1-side only) -->
+            <polygon id="wallRight" points="150,110 260,165 260,85 150,30" fill="#3f3f46" style="display:none;"/>
+            <!-- Reception Counter -->
+            <polygon points="120,165 155,148 175,158 140,175" fill="#b8862d"/>
+            <polygon points="120,165 140,175 140,195 120,185" fill="#9a6f22"/>
+            <polygon points="140,175 175,158 175,178 140,195" fill="#785315"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Section 3: Core Solutions -->
   <section class="section section-light">
     <div class="container">
