@@ -2,59 +2,62 @@
   const now = new Date();
   const month = now.getMonth() + 1;
   const day = now.getDate();
+  const isChristmas = month === 12 && day >= 21 && day <= 26;
+  const isNewYear = (month === 12 && day >= 28) || (month === 1 && day <= 3);
 
-  // Festival calendar (activates 3-4 days before each festival)
-  const festivals = [
+  // Curated, high-taste international architectural palettes (never harsh or clashing)
+  const curatedLooks = [
     {
-      name: 'Christmas',
-      match: () => month === 12 && day >= 21 && day <= 26,
-      tag: 'Christmas Special: 15% Off + Free 3D Design',
-      themes: [
-        { gold: '#b91c1c', goldHover: '#991b1b', bg: '#fefcfc' }, // Crimson & Ivory
-        { gold: '#15803d', goldHover: '#166534', bg: '#f7fcf9' }, // Pine Emerald & Snow
-        { gold: '#b8862d', goldHover: '#9a6f22', bg: '#fafaf9' }, // Champagne Gold & Alabaster
-        { gold: '#1e3a8a', goldHover: '#172554', bg: '#f8faff' }  // Winter Frost & Sapphire
-      ]
+      gold: '#b8862d', goldHover: '#9a6f22', bg: '#fafaf9', text: '#0a0a0a',
+      badge: isChristmas ? 'Christmas Exclusive • 15% Off' : 'End-to-End Exhibition Partner',
+      h1: 'Exhibition Stalls That <span>Attract Visitors</span> &amp; Win Business.',
+      sub: 'Celebrate your brand presence with bespoke exhibition architecture, live build tracking, and 24/7 stall camera preview.',
+      flipHero: false
     },
     {
-      name: 'New Year',
-      match: () => (month === 12 && day >= 28) || (month === 1 && day <= 3),
-      tag: 'New Year 2027: Book Your Trade Show Stall',
-      themes: [
-        { gold: '#d4af37', goldHover: '#b8862d', bg: '#fafaf9' },
-        { gold: '#7c3aed', goldHover: '#5b21b6', bg: '#faf8ff' }
-      ]
+      gold: '#1b4332', goldHover: '#081c15', bg: '#f8faf8', text: '#0b1912',
+      badge: isChristmas ? 'Festive Edition • Free 3D Design' : 'Global Turnkey Fabrication',
+      h1: 'Architectural Booths Built for <span>Maximum Impact</span>.',
+      sub: 'From 3D concept to show-floor handover—monitor every stage in real time with our live client dashboard.',
+      flipHero: true
     },
-    { name: 'Makar Sankranti', match: () => month === 1 && day >= 10 && day <= 15, tag: 'Makar Sankranti Wishes from BoothLoom', themes: [{ gold: '#ea580c', goldHover: '#c2410c', bg: '#fffaf5' }] },
-    { name: 'Republic Day', match: () => month === 1 && day >= 22 && day <= 26, tag: 'Happy Republic Day • Made in India, Built for the World', themes: [{ gold: '#ea580c', goldHover: '#15803d', bg: '#fafaf9' }] },
-    { name: 'Holi', match: () => month === 3 && day >= 1 && day <= 28, tag: 'Festival of Colors • Vibrant Exhibition Designs', themes: [{ gold: '#db2777', goldHover: '#be185d', bg: '#fdfaff' }, { gold: '#7c3aed', goldHover: '#6d28d9', bg: '#faf8ff' }] },
-    { name: 'Independence Day', match: () => month === 8 && day >= 11 && day <= 15, tag: 'Happy Independence Day • BoothLoom India', themes: [{ gold: '#ea580c', goldHover: '#15803d', bg: '#fafaf9' }] },
-    { name: 'Diwali', match: () => (month === 10 && day >= 15) || (month === 11 && day <= 15), tag: 'Happy Diwali • Illuminate Your Brand at Every Expo', themes: [{ gold: '#d97706', goldHover: '#b45309', bg: '#fffdf7' }] }
+    {
+      gold: '#1e3a5f', goldHover: '#102542', bg: '#f8fafc', text: '#0f172a',
+      badge: isNewYear ? 'New Year 2027 • Priority Booking' : 'Smart Stall Engineering',
+      h1: 'Command Every Trade Show With <span>Precision Design</span>.',
+      sub: 'In-house carpentry, fine-pitch LED integration, and a live visitor analytics panel built for enterprise brands.',
+      flipHero: false
+    },
+    {
+      gold: '#7c2d12', goldHover: '#431407', bg: '#fcfaf8', text: '#1c100b',
+      badge: isChristmas ? 'Holiday Special • Book Before Dec 31' : '45+ Countries • Local Execution',
+      h1: 'Spaces That Turn <span>Footfall Into</span> Qualified Leads.',
+      sub: 'Experience stress-free global exhibiting with climate-controlled storage, local compliance, and 24/7 camera monitoring.',
+      flipHero: true
+    }
   ];
 
-  const luxuryPalettes = [
-    { gold: '#b8862d', goldHover: '#9a6f22', bg: '#fafaf9' },
-    { gold: '#0f766e', goldHover: '#115e59', bg: '#f8fafc' },
-    { gold: '#1d4ed8', goldHover: '#1e40af', bg: '#f8fafc' },
-    { gold: '#9333ea', goldHover: '#7e22ce', bg: '#faf9fc' }
-  ];
+  const lastIdx = parseInt(localStorage.getItem('boothloom_look_idx') || '-1', 10);
+  const nextIdx = (lastIdx + 1) % curatedLooks.length;
+  localStorage.setItem('boothloom_look_idx', String(nextIdx));
 
-  const activeFestival = festivals.find(f => f.match());
-  const pool = activeFestival ? activeFestival.themes : luxuryPalettes;
-
-  // Cycle index on every page refresh so it never repeats the same look twice in a row
-  const lastIdx = parseInt(localStorage.getItem('boothloom_theme_idx') || '-1', 10);
-  const nextIdx = (lastIdx + 1) % pool.length;
-  localStorage.setItem('boothloom_theme_idx', String(nextIdx));
-
-  const chosen = pool[nextIdx];
+  const look = curatedLooks[nextIdx];
   const root = document.documentElement;
-  root.style.setProperty('--gold', chosen.gold);
-  root.style.setProperty('--gold-hover', chosen.goldHover);
-  root.style.setProperty('--bg-gallery', chosen.bg);
+  root.style.setProperty('--gold', look.gold);
+  root.style.setProperty('--gold-hover', look.goldHover);
+  root.style.setProperty('--bg-gallery', look.bg);
+  root.style.setProperty('--text-primary', look.text);
 
-  if (activeFestival) {
-    const heroBadge = document.querySelector('.hero-badge');
-    if (heroBadge) heroBadge.textContent = activeFestival.tag;
+  const badgeEl = document.querySelector('.hero-badge');
+  const h1El = document.querySelector('.hero h1');
+  const subEl = document.querySelector('.hero p');
+  const heroGrid = document.querySelector('.hero-grid');
+
+  if (badgeEl) badgeEl.textContent = look.badge;
+  if (h1El) h1El.innerHTML = look.h1;
+  if (subEl) subEl.textContent = look.sub;
+  if (heroGrid && window.innerWidth > 768) {
+    heroGrid.style.direction = look.flipHero ? 'rtl' : 'ltr';
+    Array.from(heroGrid.children).forEach(c => { c.style.direction = 'ltr'; });
   }
 })();
