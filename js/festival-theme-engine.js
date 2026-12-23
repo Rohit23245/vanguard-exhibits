@@ -69,19 +69,6 @@
       document.querySelectorAll('h1, h2, h3').forEach(el => { el.style.fontFamily = design.headingFont; });
     }
 
-    const badgeEl = document.querySelector('.hero-badge');
-    const h1El = document.querySelector('.hero h1');
-    const subEl = document.querySelector('.hero p');
-    const heroGrid = document.querySelector('.hero-grid');
-
-    if (badgeEl && typeof design.heroBadge === 'string') badgeEl.textContent = design.heroBadge.slice(0, 60);
-    if (h1El && typeof design.heroHeadline === 'string') h1El.textContent = design.heroHeadline.slice(0, 90);
-    if (subEl && typeof design.heroSubtext === 'string') subEl.textContent = design.heroSubtext.slice(0, 200);
-    if (heroGrid && typeof design.flipHero === 'boolean' && window.innerWidth > 768) {
-      heroGrid.style.direction = design.flipHero ? 'rtl' : 'ltr';
-      Array.from(heroGrid.children).forEach(c => { c.style.direction = 'ltr'; });
-    }
-
     if (typeof design.keyframesCss === 'string' && !/script|expression|url\(/i.test(design.keyframesCss)) {
       const style = document.createElement('style');
       style.textContent = design.keyframesCss.slice(0, 1200);
