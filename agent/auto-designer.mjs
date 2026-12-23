@@ -142,6 +142,14 @@ async function executeTool(name, args) {
   }
 
   if (name === 'generate_image') {
+    const lockFile = path.join(process.cwd(), '.last_image_gen.json');
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    if (fs.existsSync(lockFile)) {
+      const last = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
+      if (Date.now() - last.timestamp < sevenDaysMs) {
+        return { status: 'skipped_weekly_lock', message: 'Image already generated within the last 7 days. Reusing existing images to save credits.' };
+      }
+    }
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${GEMINI_API_KEY}`;
     const res = await fetch(url, {
       method: 'POST',
@@ -153,6 +161,7 @@ async function executeTool(name, args) {
     if (!b64) return { error: 'Image generation failed', details: data };
     const outPath = path.join(ROOT_DIR, 'images', args.filename);
     fs.writeFileSync(outPath, Buffer.from(b64, 'base64'));
+    fs.writeFileSync(lockFile, JSON.stringify({ timestamp: Date.now(), filename: args.filename }), 'utf8');
     return { status: 'saved', path: `images/${args.filename}` };
   }
 
