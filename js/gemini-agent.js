@@ -1,51 +1,29 @@
 (function () {
-  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec';
-  const isAdminPage = window.location.pathname.includes('admin.html');
-
+  const MODEL = 'models/gemini-2.5-flash-native-audio-preview-09-2025';
   const style = document.createElement('style');
   style.textContent = `
-    @keyframes orbHalo {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
+    @keyframes orbHalo { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     @keyframes orbBreath {
       0%, 100% { box-shadow: 0 8px 24px rgba(184, 134, 45, 0.35), 0 0 0 0 rgba(184, 134, 45, 0.4); }
       50% { box-shadow: 0 10px 30px rgba(184, 134, 45, 0.55), 0 0 0 8px rgba(184, 134, 45, 0); }
     }
-    .voice-dock {
-      position: fixed; bottom: 20px; left: 20px; z-index: 1001;
-      display: flex; align-items: center; gap: 12px;
-      font-family: 'DM Sans', sans-serif;
-    }
+    .voice-dock { position: fixed; bottom: 20px; left: 20px; z-index: 1001; display: flex; align-items: center; gap: 12px; font-family: 'DM Sans', sans-serif; }
     .voice-orb-btn {
-      position: relative;
-      width: 60px; height: 60px; border-radius: 50%; border: none;
+      position: relative; width: 60px; height: 60px; border-radius: 50%; border: none;
       background: radial-gradient(circle at 30% 25%, #fff7e6 0%, #d4af37 32%, #9a6f22 68%, #0a0a0a 100%);
       color: #0a0a0a; cursor: pointer; display: flex; align-items: center; justify-content: center;
-      animation: orbBreath 2.8s infinite ease-in-out;
-      transition: transform 0.08s ease-out, box-shadow 0.15s ease;
-      will-change: transform;
+      animation: orbBreath 2.8s infinite ease-in-out; transition: transform 0.08s ease-out; will-change: transform;
     }
     .voice-orb-btn::before {
-      content: '';
-      position: absolute; inset: -3px; border-radius: 50%;
+      content: ''; position: absolute; inset: -3px; border-radius: 50%;
       background: conic-gradient(from 0deg, transparent 0deg, #f5efe2 90deg, #b8862d 180deg, transparent 270deg);
-      z-index: -1;
-      animation: orbHalo 4s linear infinite;
+      z-index: -1; animation: orbHalo 4s linear infinite;
     }
-    .voice-orb-btn.speaking {
-      border-color: #10b981;
-      box-shadow: 0 0 24px rgba(16, 185, 129, 0.55);
-    }
-    .voice-orb-btn.listening {
-      border-color: #b8862d;
-      box-shadow: 0 0 24px rgba(184, 134, 45, 0.65);
-    }
+    .voice-orb-btn.active { box-shadow: 0 0 28px rgba(16, 185, 129, 0.7); }
     .voice-mini-pill {
-      background: rgba(10, 10, 10, 0.9); color: #ffffff;
-      padding: 8px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 500;
-      max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      background: rgba(10, 10, 10, 0.9); color: #ffffff; padding: 8px 14px; border-radius: 50px;
+      font-size: 0.78rem; font-weight: 500; max-width: 240px; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
     }
     .voice-mini-pill.show { display: block; }
   `;
@@ -68,123 +46,126 @@
   const orbBtn = document.getElementById('voiceOrbBtn');
   const miniPill = document.getElementById('voiceMiniPill');
 
+  let ws = null;
   let audioCtx = null;
-  let analyser = null;
   let micStream = null;
-  let rafId = null;
+  let processor = null;
+  let nextPlayTime = 0;
 
-  function stopMicVisualizer() {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = null;
-    if (micStream) {
-      micStream.getTracks().forEach(t => t.stop());
-      micStream = null;
-    }
+  function showStatus(msg) {
+    miniPill.textContent = msg;
+    miniPill.classList.add('show');
+  }
+
+  function stopVoiceSession() {
+    orbBtn.classList.remove('active');
     orbBtn.style.transform = 'scale(1)';
-    orbBtn.classList.remove('listening');
+    if (processor) { processor.disconnect(); processor = null; }
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+    miniPill.classList.remove('show');
   }
 
-  async function startMicVisualizer() {
-    try {
-      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const src = audioCtx.createMediaStreamSource(micStream);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 64;
-      src.connect(analyser);
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      orbBtn.classList.add('listening');
+  function playPcm24k(base64Data) {
+    if (!audioCtx) return;
+    const bin = atob(base64Data);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const int16 = new Int16Array(bytes.buffer);
+    const float32 = new Float32Array(int16.length);
+    for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
 
-      const tick = () => {
-        analyser.getByteFrequencyData(data);
-        let sum = 0;
-        for (let i = 0; i < data.length; i++) sum += data[i];
-        const avg = sum / data.length / 255;
-        const scale = 1 + Math.min(avg * 0.45, 0.35);
-        orbBtn.style.transform = `scale(${scale.toFixed(3)})`;
-        rafId = requestAnimationFrame(tick);
-      };
-      tick();
-    } catch (e) {
-      // Mic permission denied or unavailable
+    const buf = audioCtx.createBuffer(1, float32.length, 24000);
+    buf.getChannelData(0).set(float32);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (nextPlayTime < now) nextPlayTime = now;
+    src.start(nextPlayTime);
+    nextPlayTime += buf.duration;
+    orbBtn.style.transform = 'scale(1.12)';
+    setTimeout(() => { if (ws) orbBtn.style.transform = 'scale(1)'; }, 120);
+  }
+
+  async function startVoiceSession() {
+    let apiKey = localStorage.getItem('gemini_voice_key') || '';
+    if (!apiKey) {
+      apiKey = (prompt('Enter your Gemini Live API Key:') || '').trim();
+      if (!apiKey) return;
+      localStorage.setItem('gemini_voice_key', apiKey);
     }
-  }
 
-  function speakText(text) {
-    miniPill.textContent = text;
-    miniPill.classList.add('show');
-    if (!('speechSynthesis' in window)) return;
+    showStatus('Connecting to BoothLoom AI...');
+    orbBtn.classList.add('active');
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    nextPlayTime = audioCtx.currentTime;
 
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'en-IN';
-    utter.rate = 1.02;
-    orbBtn.classList.add('speaking');
+    const uri = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${apiKey}`;
+    ws = new WebSocket(uri);
 
-    utter.onboundary = () => {
-      orbBtn.style.transform = 'scale(1.16)';
-      setTimeout(() => {
-        if (orbBtn.classList.contains('speaking')) orbBtn.style.transform = 'scale(1.03)';
-      }, 90);
+    ws.onopen = () => {
+      ws.send(JSON.stringify({
+        setup: {
+          model: MODEL,
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
+          },
+          systemInstruction: {
+            parts: [{ text: 'You are BoothLoom Voice Concierge. Greet the visitor warmly in Hindi/Hinglish and help with custom exhibition stalls, live build tracking, 24/7 camera preview, and 2027 shows.' }]
+          }
+        }
+      }));
     };
-    utter.onend = () => {
-      orbBtn.classList.remove('speaking');
-      orbBtn.style.transform = 'scale(1)';
-      setTimeout(() => miniPill.classList.remove('show'), 3500);
-    };
-    window.speechSynthesis.speak(utter);
-  }
 
-  async function askGemini(promptText) {
-    miniPill.textContent = 'Thinking...';
-    miniPill.classList.add('show');
-    const systemPrompt = isAdminPage
-      ? 'You are the BoothLoom Admin Voice Assistant. Be concise.'
-      : 'You are the BoothLoom Voice Concierge. Give short, warm answers about custom exhibition stalls, live build tracking, 24/7 camera preview, visitor analytics, and our Christmas 15% off offer.';
+    ws.onmessage = async (event) => {
+      const text = event.data instanceof Blob ? await event.data.text() : event.data;
+      const msg = JSON.parse(text);
+      if (msg.setupComplete) {
+        showStatus('Listening... Speak now');
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const source = audioCtx.createMediaStreamSource(micStream);
+          processor = audioCtx.createScriptProcessor(1024, 1, 1);
+          processor.onaudioprocess = (e) => {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            const input = e.inputBuffer.getChannelData(0);
+            const pcm = new Int16Array(input.length);
+            let sum = 0;
+            for (let i = 0; i < input.length; i++) {
+              const s = Math.max(-1, Math.min(1, input[i]));
+              pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+              sum += Math.abs(s);
+            }
+            const scale = 1 + Math.min((sum / input.length) * 2.5, 0.25);
+            orbBtn.style.transform = `scale(${scale.toFixed(2)})`;
+            const b64 = btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)));
+            ws.send(JSON.stringify({
+              realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: b64 }] }
+            }));
+          };
+          source.connect(processor);
+          processor.connect(audioCtx.destination);
+        } catch (err) {
+          showStatus('Mic permission denied');
+        }
+      }
+      const parts = msg?.serverContent?.modelTurn?.parts || [];
+      for (const p of parts) {
+        if (p.inlineData?.data) playPcm24k(p.inlineData.data);
+      }
+    };
 
-    try {
-      const res = await fetch(GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'gemini', prompt: promptText, systemPrompt })
-      });
-      const data = await res.json();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      speakText(reply || 'Please add a valid AIza Gemini API key in Google Apps Script.');
-    } catch (err) {
-      speakText('Unable to connect to voice server.');
-    }
-  }
-
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null;
-  if (SpeechRecognition) {
-    recognition = new SpeechRecognition();
-    recognition.lang = 'en-IN';
-    recognition.interimResults = false;
-    recognition.onstart = () => {
-      miniPill.textContent = 'Listening...';
-      miniPill.classList.add('show');
-      startMicVisualizer();
+    ws.onerror = () => {
+      showStatus('Connection error');
+      setTimeout(stopVoiceSession, 2000);
     };
-    recognition.onresult = (e) => {
-      stopMicVisualizer();
-      const transcript = e.results[0][0].transcript;
-      askGemini(transcript);
-    };
-    recognition.onerror = () => {
-      stopMicVisualizer();
-      miniPill.classList.remove('show');
-    };
-    recognition.onend = () => stopMicVisualizer();
+    ws.onclose = () => stopVoiceSession();
   }
 
   orbBtn.addEventListener('click', () => {
-    window.speechSynthesis.cancel();
-    if (recognition) {
-      try { recognition.start(); } catch (e) {}
-    } else {
-      speakText('Welcome to BoothLoom! Sir, aap is website par yahan kya lene aaye hain?');
-    }
+    if (ws) stopVoiceSession();
+    else startVoiceSession();
   });
 })();
