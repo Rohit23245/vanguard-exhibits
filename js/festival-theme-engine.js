@@ -60,4 +60,45 @@
     heroGrid.style.direction = look.flipHero ? 'rtl' : 'ltr';
     Array.from(heroGrid.children).forEach(c => { c.style.direction = 'ltr'; });
   }
+  // Rotating entrance & hero animations on every page load
+  const animations = [
+    {
+      name: 'Slide-Up Reveal',
+      css: `
+        @keyframes heroEnter { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-grid > div:first-child { animation: heroEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .hero-image-wrap { animation: heroEnter 1s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      `
+    },
+    {
+      name: 'Editorial Glide',
+      css: `
+        @keyframes glideLeft { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes glideRight { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: translateX(0); } }
+        .hero-grid > div:first-child { animation: glideLeft 0.85s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .hero-image-wrap { animation: glideRight 0.95s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      `
+    },
+    {
+      name: 'Luxury Blur-In',
+      css: `
+        @keyframes blurIn { from { opacity: 0; filter: blur(8px); transform: scale(0.97); } to { opacity: 1; filter: blur(0); transform: scale(1); } }
+        .hero-grid > div:first-child { animation: blurIn 0.85s ease-out both; }
+        .hero-image-wrap { animation: blurIn 1s 0.15s ease-out both; }
+      `
+    },
+    {
+      name: 'Gentle Float',
+      css: `
+        @keyframes floatIn { from { opacity: 0; transform: translateY(-20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes subtleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .hero-grid > div:first-child { animation: floatIn 0.8s ease-out both; }
+        .hero-image-wrap { animation: floatIn 0.9s ease-out both, subtleFloat 5s 1s ease-in-out infinite; }
+      `
+    }
+  ];
+
+  const animStyle = document.createElement('style');
+  animStyle.textContent = animations[nextIdx % animations.length].css;
+  document.head.appendChild(animStyle);
 })();
