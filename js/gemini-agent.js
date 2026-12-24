@@ -37,7 +37,7 @@
   const dock = document.createElement('div');
   dock.className = 'voice-dock';
   dock.innerHTML = `
-    <button id="voiceOrbBtn" class="voice-orb-btn" aria-label="AI Voice Assistant" title="Talk to BoothLoom AI">
+    <button id="voiceOrbBtn" class="voice-orb-btn" aria-label="AI Voice Assistant" title="Talk to XPOLOGY AI">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
         <path d="M12 2.5L14.2 8.3L20 10.5L14.2 12.7L12 18.5L9.8 12.7L4 10.5L9.8 8.3L12 2.5Z" fill="#0a0a0a"/>
         <circle cx="18.5" cy="5.5" r="1.4" fill="#0a0a0a"/>

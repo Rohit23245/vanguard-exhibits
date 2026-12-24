@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (sizeSlider && priceDisplay) {
     let openSides = 3;
-    const ratePerSqm = 8500;
+    const ratePerSqm = 7500;
 
     function updatePlanner() {
       const sqm = parseInt(sizeSlider.value, 10);
