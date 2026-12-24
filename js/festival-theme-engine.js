@@ -68,6 +68,14 @@
     if (typeof design.headingFont === 'string') {
       document.querySelectorAll('h1, h2, h3').forEach(el => { el.style.fontFamily = design.headingFont; });
     }
+    if (typeof design.cardRadius === 'string' && /^\d{1,2}px$/.test(design.cardRadius.trim())) {
+      root.style.setProperty('--radius-md', design.cardRadius.trim());
+    }
+    if (typeof design.customCss === 'string' && !/script|expression|url\(/i.test(design.customCss)) {
+      const cStyle = document.createElement('style');
+      cStyle.textContent = design.customCss.slice(0, 1400);
+      document.head.appendChild(cStyle);
+    }
 
     if (typeof design.keyframesCss === 'string' && !/script|expression|url\(/i.test(design.keyframesCss)) {
       const style = document.createElement('style');
@@ -159,8 +167,9 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'gemini',
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Active Event/Festival: ${getFestivalContext()}. Use trending 2026-2027 luxury web design aesthetics (e.g. Quiet Luxury Champagne Snow, Frosted Glassmorphism, Pine & Brushed Brass, Winter Aurora) matching the active festival. Invent a COMPLETELY NEW, unique CSS animation—never repeat old ones. Return ONLY JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor ("rgba(...)"), keyframesCss.`,
-          systemPrompt: 'You are a senior luxury UI/UX designer. Output ONLY raw JSON.'
+          tools: [{ googleSearch: {} }],
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Event: ${getFestivalContext()}. Research current trending 2026-2027 luxury web design & festival aesthetics on Google, then invent a COMPLETELY NEW creative look for XPOLOGY Exhibitions. Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius (e.g. "6px" or "20px"), particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor ("rgba(...)"), keyframesCss, customCss (safe card/button hover/glow CSS).`,
+          systemPrompt: 'You are an avant-garde luxury web designer with Google Search access. Output ONLY raw JSON.'
         })
       });
       const data = await res.json();
