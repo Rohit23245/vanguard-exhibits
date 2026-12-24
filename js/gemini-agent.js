@@ -227,7 +227,7 @@
   })();
 
   async function startVoiceSession() {
-    showStatus('Connecting to BoothLoom AI...');
+    showStatus('Connecting to XPOLOGY AI...');
     orbBtn.classList.add('active');
 
     let apiKey = sessionStorage.getItem('gemini_voice_key') || localStorage.getItem('gemini_voice_key') || '';

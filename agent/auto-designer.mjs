@@ -181,7 +181,7 @@ async function executeTool(name, args) {
 
 // 3. Autonomous Agent Loop
 async function runAgent() {
-  const systemInstruction = `You are the Autonomous Lead Designer & Coding Agent for BoothLoom (an international luxury exhibition stall fabrication brand).
+  const systemInstruction = `You are the Autonomous Lead Designer & Coding Agent for XPOLOGY (an international luxury exhibition stall fabrication brand).
 Your job:
 1. Call get_current_datetime_and_festival to check today's date & active festival.
 2. Inspect the codebase using list_files, search_code, and read_file (e.g., css/style.css, index.html).

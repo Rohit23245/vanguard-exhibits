@@ -132,9 +132,9 @@
   // 1. Immediately apply a procedurally varied luxury look + animation on every load
   let idx = Math.floor(Math.random() * presets.length);
   try {
-    const last = parseInt(localStorage.getItem('boothloom_look_idx') || '-1', 10);
+    const last = parseInt(localStorage.getItem('XPOLOGY_look_idx') || '-1', 10);
     if (last >= 0) idx = (last + 1) % presets.length;
-    localStorage.setItem('boothloom_look_idx', String(idx));
+    localStorage.setItem('XPOLOGY_look_idx', String(idx));
   } catch (e) {}
 
   const chosen = Object.assign({}, presets[idx]);
