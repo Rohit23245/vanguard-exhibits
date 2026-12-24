@@ -62,6 +62,14 @@
   let nextPlayTime = 0;
   let waitTimer = null;
   let waitStart = 0;
+  let tourStep = 0;
+  const tourPrompts = [
+    'Say "Hello sir, kya aap dekhna chahte hain? Dekhiye hamara Hero section jahan aap mobile app se stall live track kar sakte hain." and call highlight_section("Live Mobile App Tracking").',
+    'Now call highlight_section("Plan Your Stand") and say in 1 short sentence: "Yahan Plan Your Stand mein aap 7500 per sqm ke hisaab se apna stall budget check kar sakte hain."',
+    'Now call highlight_section("Our Solutions") and say in 1 short sentence: "Ye hamare custom stalls, modular booths, aur country pavilions ke solutions hain."',
+    'Now call highlight_section("Live Stall Tracking") and say in 1 short sentence: "Is Live Control Panel mein aapko 24/7 camera preview aur visitor profiles milte hain."',
+    'Now ask in 1 short sentence: "Sir, kya main aapko Portfolio ya 2027 Shows dikhau, ya aapka 3D quote save kar doon?"'
+  ];
 
   function startWaitCounter() {
     if (waitTimer) return;
@@ -268,13 +276,15 @@
       const text = event.data instanceof Blob ? await event.data.text() : event.data;
       const msg = JSON.parse(text);
       if (msg.setupComplete) {
+        tourStep = 0;
         startWaitCounter();
         ws.send(JSON.stringify({
           clientContent: {
-            turns: [{ role: 'user', parts: [{ text: 'Say ONLY: "Hello sir, kya aap dekhna chahte hain? Main aapko XPOLOGY ka tour karau?" — speak immediately without calling any tool yet.' }] }],
+            turns: [{ role: 'user', parts: [{ text: tourPrompts[0] }] }],
             turnComplete: true
           }
         }));
+        tourStep = 1;
         try {
           micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const source = audioCtx.createMediaStreamSource(micStream);
@@ -313,6 +323,19 @@
           responses.push({ id: fc.id, name: fc.name, response: result });
         }
         ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+      }
+      if (msg.serverContent?.turnComplete && tourStep > 0 && tourStep < tourPrompts.length) {
+        const nextPrompt = tourPrompts[tourStep++];
+        setTimeout(() => {
+          if (ws && ws.readyState === WebSocket.OPEN && !isAgentSpeaking) {
+            ws.send(JSON.stringify({
+              clientContent: {
+                turns: [{ role: 'user', parts: [{ text: nextPrompt }] }],
+                turnComplete: true
+              }
+            }));
+          }
+        }, 1800);
       }
       const parts = msg?.serverContent?.modelTurn?.parts || [];
       for (const p of parts) {
