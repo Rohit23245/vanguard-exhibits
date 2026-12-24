@@ -48,6 +48,9 @@
 
   let ws = null;
   let audioCtx = null;
+  let outAnalyser = null;
+  let outData = null;
+  let outRaf = null;
   let micStream = null;
   let processor = null;
   let nextPlayTime = 0;
@@ -60,10 +63,28 @@
   function stopVoiceSession() {
     orbBtn.classList.remove('active');
     orbBtn.style.transform = 'scale(1)';
+    if (outRaf) { cancelAnimationFrame(outRaf); outRaf = null; }
     if (processor) { processor.disconnect(); processor = null; }
     if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
     if (ws) { try { ws.close(); } catch (e) {} ws = null; }
     miniPill.classList.remove('show');
+  }
+
+  function startOutputVisualizer() {
+    if (outRaf || !outAnalyser) return;
+    const tick = () => {
+      if (!ws) return;
+      outAnalyser.getByteFrequencyData(outData);
+      let sum = 0;
+      for (let i = 0; i < outData.length; i++) sum += outData[i];
+      const avg = sum / outData.length / 255;
+      if (avg > 0.02) {
+        const scale = 1 + Math.min(avg * 0.65, 0.35);
+        orbBtn.style.transform = `scale(${scale.toFixed(3)})`;
+      }
+      outRaf = requestAnimationFrame(tick);
+    };
+    tick();
   }
 
   function playPcm24k(base64Data) {
@@ -79,13 +100,18 @@
     buf.getChannelData(0).set(float32);
     const src = audioCtx.createBufferSource();
     src.buffer = buf;
-    src.connect(audioCtx.destination);
+    if (!outAnalyser) {
+      outAnalyser = audioCtx.createAnalyser();
+      outAnalyser.fftSize = 64;
+      outData = new Uint8Array(outAnalyser.frequencyBinCount);
+      outAnalyser.connect(audioCtx.destination);
+      startOutputVisualizer();
+    }
+    src.connect(outAnalyser);
     const now = audioCtx.currentTime;
     if (nextPlayTime < now) nextPlayTime = now;
     src.start(nextPlayTime);
     nextPlayTime += buf.duration;
-    orbBtn.style.transform = 'scale(1.12)';
-    setTimeout(() => { if (ws) orbBtn.style.transform = 'scale(1)'; }, 120);
   }
 
   async function startVoiceSession() {
