@@ -64,11 +64,10 @@
   let waitStart = 0;
   let tourStep = 0;
   const tourPrompts = [
-    'Say "Hello sir, kya aap dekhna chahte hain? Dekhiye hamara Hero section jahan aap mobile app se stall live track kar sakte hain." and call highlight_section("Live Mobile App Tracking").',
-    'Now call highlight_section("Plan Your Stand") and say in 1 short sentence: "Yahan Plan Your Stand mein aap 7500 per sqm ke hisaab se apna stall budget check kar sakte hain."',
-    'Now call highlight_section("Our Solutions") and say in 1 short sentence: "Ye hamare custom stalls, modular booths, aur country pavilions ke solutions hain."',
-    'Now call highlight_section("Live Stall Tracking") and say in 1 short sentence: "Is Live Control Panel mein aapko 24/7 camera preview aur visitor profiles milte hain."',
-    'Now ask in 1 short sentence: "Sir, kya main aapko Portfolio ya 2027 Shows dikhau, ya aapka 3D quote save kar doon?"'
+    'Tell a captivating 1-sentence story in Hindi/Hinglish: "Namaste sir! Sochiye aapka brand expo hall mein sabse alag chamak raha hai, aur aap apne phone par live dekh rahe hain ki stall kitna ready hua." Call highlight_section("Live Mobile App Tracking").',
+    'Continue the story in 1 short sentence after calling highlight_section("Plan Your Stand"): "Yahan Plan Your Stand mein aap 7,500 per sqm ke hisaab se apna exact budget aur 3D footprint dekh sakte hain."',
+    'Continue the story in 1 short sentence after calling highlight_section("Live Stall Tracking"): "Aur sabse khas—24/7 live stall camera aur har visitor ki full profile aapko seedha panel mein milti hai."',
+    'Finish the story in 1 short sentence: "Sir, kya main aapko hamara Portfolio ya 2027 Shows page khol kar dikhau, ya aapka free 3D design save kar doon?"'
   ];
 
   function startWaitCounter() {
@@ -90,6 +89,7 @@
   }
 
   function stopVoiceSession() {
+    localStorage.removeItem('xpology_voice_active');
     stopWaitCounter();
     orbBtn.classList.remove('active');
     orbBtn.style.transform = 'scale(1)';
@@ -226,7 +226,8 @@
     } catch (e) {}
   })();
 
-  async function startVoiceSession() {
+  async function startVoiceSession(isResume = false) {
+    localStorage.setItem('xpology_voice_active', 'true');
     showStatus('Connecting to XPOLOGY AI...');
     orbBtn.classList.add('active');
 
@@ -278,13 +279,17 @@
       if (msg.setupComplete) {
         tourStep = 0;
         startWaitCounter();
+        const isHome = window.location.pathname.endsWith('index.html') || window.location.pathname === '/';
+        const firstMsg = (isResume || !isHome)
+          ? `We just navigated to ${document.title}. Continue the engaging Hindi/Hinglish sales story in 1 short sentence about what is on this page and ask if they want to book a free 3D design.`
+          : tourPrompts[0];
         ws.send(JSON.stringify({
           clientContent: {
-            turns: [{ role: 'user', parts: [{ text: tourPrompts[0] }] }],
+            turns: [{ role: 'user', parts: [{ text: firstMsg }] }],
             turnComplete: true
           }
         }));
-        tourStep = 1;
+        tourStep = (isResume || !isHome) ? tourPrompts.length : 1;
         try {
           micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const source = audioCtx.createMediaStreamSource(micStream);
@@ -352,6 +357,11 @@
 
   orbBtn.addEventListener('click', () => {
     if (ws) stopVoiceSession();
-    else startVoiceSession();
+    else startVoiceSession(false);
   });
+
+  // Auto-resume voice agent across page navigations
+  if (localStorage.getItem('xpology_voice_active') === 'true') {
+    setTimeout(() => startVoiceSession(true), 600);
+  }
 })();
