@@ -187,6 +187,19 @@
     return { status: 'ok' };
   }
 
+  // Pre-fetch voice key on page load so clicking the Orb connects instantly
+  (async function prefetchKey() {
+    if (sessionStorage.getItem('gemini_voice_key')) return;
+    try {
+      const r = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'get_voice_key' })
+      });
+      const d = await r.json();
+      if (d.key) sessionStorage.setItem('gemini_voice_key', d.key);
+    } catch (e) {}
+  })();
+
   async function startVoiceSession() {
     showStatus('Connecting to BoothLoom AI...');
     orbBtn.classList.add('active');
@@ -227,7 +240,7 @@
           },
           tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are an energetic, charming, confident 18-year-old female sales executive for XPOLOGY / BoothLoom Exhibitions. Speak in natural, lively Hindi/Hinglish. Immediately greet the visitor, ask interactive questions about their upcoming trade show, city, and booth size, and encourage them to share their Name, Email, and Event so you can save their inquiry with save_inquiry. IMPORTANT: Whenever you show a page or section, ALWAYS call navigate_to or highlight_section tool FIRST before saying "ye dekhiye".' }]
+            parts: [{ text: 'You are an energetic 18-year-old female sales executive for XPOLOGY / BoothLoom Exhibitions. Speak fast, natural Hindi/Hinglish in SHORT 1-2 sentence replies. Greet immediately, ask about their exhibition/stall size, and close by saving Name, Email, and Event via save_inquiry. Call navigate_to or highlight_section BEFORE saying "ye dekhiye".' }]
           }
         }
       }));
@@ -247,7 +260,7 @@
         try {
           micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const source = audioCtx.createMediaStreamSource(micStream);
-          processor = audioCtx.createScriptProcessor(1024, 1, 1);
+          processor = audioCtx.createScriptProcessor(512, 1, 1);
           processor.onaudioprocess = (e) => {
             if (!ws || ws.readyState !== WebSocket.OPEN) return;
             const input = e.inputBuffer.getChannelData(0);
