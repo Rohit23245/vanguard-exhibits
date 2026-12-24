@@ -99,11 +99,12 @@
     }));
     function draw() {
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = color;
-      items.forEach(p => {
+      const confettiPalette = ['#b8862d', '#b91c1c', '#15803d', '#1e3a5f'];
+      items.forEach((p, idx) => {
+        ctx.fillStyle = styleType === 'confetti' ? confettiPalette[idx % confettiPalette.length] : color;
         ctx.beginPath();
         if (styleType === 'confetti') {
-          ctx.fillRect(p.x, p.y, p.r * 2.2, p.r * 1.1);
+          ctx.fillRect(p.x, p.y, p.r * 2.6, p.r * 1.2);
         } else if (styleType === 'stars') {
           ctx.moveTo(p.x, p.y - p.r * 1.6);
           ctx.lineTo(p.x + p.r * 0.5, p.y - p.r * 0.5);
