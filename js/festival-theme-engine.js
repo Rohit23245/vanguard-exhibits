@@ -104,6 +104,17 @@
         ctx.beginPath();
         if (styleType === 'confetti') {
           ctx.fillRect(p.x, p.y, p.r * 2.2, p.r * 1.1);
+        } else if (styleType === 'stars') {
+          ctx.moveTo(p.x, p.y - p.r * 1.6);
+          ctx.lineTo(p.x + p.r * 0.5, p.y - p.r * 0.5);
+          ctx.lineTo(p.x + p.r * 1.6, p.y);
+          ctx.lineTo(p.x + p.r * 0.5, p.y + p.r * 0.5);
+          ctx.lineTo(p.x, p.y + p.r * 1.6);
+          ctx.lineTo(p.x - p.r * 0.5, p.y + p.r * 0.5);
+          ctx.lineTo(p.x - p.r * 1.6, p.y);
+          ctx.lineTo(p.x - p.r * 0.5, p.y - p.r * 0.5);
+          ctx.closePath();
+          ctx.fill();
         } else {
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
@@ -135,7 +146,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'gemini',
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Active Event/Festival: ${getFestivalContext()}. Never forget the active event context, but invent a COMPLETELY NEW, unique creative CSS animation (e.g. 3D perspective tilt, Ken Burns zoom, spring cascade, or glass shimmer) — never repeat old ones. Return ONLY JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), heroBadge, heroHeadline, heroSubtext, flipHero (boolean), particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor ("rgba(...)"), keyframesCss.`,
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Active Event/Festival: ${getFestivalContext()}. Use trending 2026-2027 luxury web design aesthetics (e.g. Quiet Luxury Champagne Snow, Frosted Glassmorphism, Pine & Brushed Brass, Winter Aurora) matching the active festival. Invent a COMPLETELY NEW, unique CSS animation—never repeat old ones. Return ONLY JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor ("rgba(...)"), keyframesCss.`,
           systemPrompt: 'You are a senior luxury UI/UX designer. Output ONLY raw JSON.'
         })
       });
