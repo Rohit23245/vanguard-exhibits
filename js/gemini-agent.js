@@ -56,6 +56,7 @@
   let outAnalyser = null;
   let outData = null;
   let outRaf = null;
+  let isAgentSpeaking = false;
   let micStream = null;
   let processor = null;
   let nextPlayTime = 0;
@@ -83,9 +84,12 @@
       let sum = 0;
       for (let i = 0; i < outData.length; i++) sum += outData[i];
       const avg = sum / outData.length / 255;
-      if (avg > 0.02) {
-        const scale = 1 + Math.min(avg * 0.65, 0.35);
+      if (avg > 0.015) {
+        isAgentSpeaking = true;
+        const scale = 1 + Math.min(avg * 0.75, 0.38);
         orbBtn.style.transform = `scale(${scale.toFixed(3)})`;
+      } else {
+        isAgentSpeaking = false;
       }
       outRaf = requestAnimationFrame(tick);
     };
@@ -223,7 +227,7 @@
           },
           tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are an energetic, charming, confident 18-year-old female sales executive for XPOLOGY / BoothLoom Exhibitions. Speak in natural, lively Hindi/Hinglish. Your goal is to impress the client, explain our custom exhibition stalls, live mobile app tracking (85% build progress, 24/7 camera, visitor profiles), and 2027 Delhi NCR shows. While explaining, actively use highlight_section and navigate_to tools. Always aim to close the deal by asking for their Name, Email, and Event/City and saving it with save_inquiry.' }]
+            parts: [{ text: 'You are an energetic, charming, confident 18-year-old female sales executive for XPOLOGY / BoothLoom Exhibitions. Speak in natural, lively Hindi/Hinglish. Immediately greet the visitor, ask interactive questions about their upcoming trade show, city, and booth size, and encourage them to share their Name, Email, and Event so you can save their inquiry with save_inquiry. IMPORTANT: Whenever you show a page or section, ALWAYS call navigate_to or highlight_section tool FIRST before saying "ye dekhiye".' }]
           }
         }
       }));
@@ -234,6 +238,12 @@
       const msg = JSON.parse(text);
       if (msg.setupComplete) {
         showStatus('Listening... Speak now');
+        ws.send(JSON.stringify({
+          clientContent: {
+            turns: [{ role: 'user', parts: [{ text: 'Greet the visitor warmly right now in Hindi/Hinglish and ask an interactive question about their upcoming exhibition or stall requirement to start the conversation.' }] }],
+            turnComplete: true
+          }
+        }));
         try {
           micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const source = audioCtx.createMediaStreamSource(micStream);
@@ -248,8 +258,10 @@
               pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
               sum += Math.abs(s);
             }
-            const scale = 1 + Math.min((sum / input.length) * 2.5, 0.25);
-            orbBtn.style.transform = `scale(${scale.toFixed(2)})`;
+            if (!isAgentSpeaking) {
+              const scale = 1 + Math.min((sum / input.length) * 2.5, 0.25);
+              orbBtn.style.transform = `scale(${scale.toFixed(2)})`;
+            }
             const b64 = btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)));
             ws.send(JSON.stringify({
               realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: b64 }] }
