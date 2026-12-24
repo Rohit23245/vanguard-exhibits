@@ -78,8 +78,18 @@
     }
     if (typeof design.creativeJs === 'string' && !/fetch|XMLHttpRequest|cookie|localStorage|sessionStorage|eval|Function|innerHTML|outerHTML|document\.write/i.test(design.creativeJs)) {
       try {
-        new Function(design.creativeJs.slice(0, 1800))();
+        new Function(design.creativeJs.slice(0, 2400))();
       } catch (e) {}
+    }
+    if (Array.isArray(design.sectionRewrites)) {
+      const headers = document.querySelectorAll('.section-header');
+      design.sectionRewrites.forEach((rw, i) => {
+        if (!headers[i]) return;
+        const h2 = headers[i].querySelector('h2');
+        const p = headers[i].querySelector('p');
+        if (h2 && typeof rw.h2 === 'string') h2.textContent = rw.h2.slice(0, 80);
+        if (p && typeof rw.p === 'string') p.textContent = rw.p.slice(0, 180);
+      });
     }
 
     if (typeof design.keyframesCss === 'string' && !/script|expression|url\(/i.test(design.keyframesCss)) {
@@ -152,8 +162,8 @@
         body: JSON.stringify({
           action: 'gemini',
           tools: [{ googleSearch: {} }],
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Event: ${getFestivalContext()}. Research current trending 2026-2027 luxury web design on Google, then invent a COMPLETELY NEW creative visual activity (NOT just snowfall—e.g. a golden cursor trail, 3D card tilt on mousemove, top scroll progress bar, aurora gradient wave, or constellation canvas). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor, keyframesCss, customCss, creativeJs (safe self-contained JS under 1500 chars creating a unique visual/interactive effect).`,
-          systemPrompt: 'You are an avant-garde luxury web designer with Google Search access. Output ONLY raw JSON.'
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Event: ${getFestivalContext()}. You have INFINITE creative freedom as a senior web designer for XPOLOGY Exhibitions. Never repeat old ideas. Invent a brand-new color palette, typography, card/section layout CSS, interactive JS effect, and fresh copy for our sections (keeping the exact business meaning). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, keyframesCss, customCss, creativeJs (safe self-contained interactive JS under 2000 chars), sectionRewrites (array of {h2, p} for the first 3 sections).`,
+          systemPrompt: 'You are an infinitely creative senior international web designer with Google Search access. Output ONLY raw JSON.'
         })
       });
       const data = await res.json();
