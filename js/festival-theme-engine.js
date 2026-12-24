@@ -23,7 +23,7 @@
       heroBadge: 'Christmas Exclusive • 15% Off',
       heroHeadline: 'Exhibition Stalls That Attract Visitors & Win Business.',
       flipHero: false,
-      particleStyle: 'snow', particleColor: 'rgba(184, 134, 45, 0.45)',
+      creativeEffect: 'scrollBar',
       keyframesCss: '@keyframes hIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}} .hero-grid>div:first-child{animation:hIn .8s ease both} .hero-image-wrap{animation:hIn 1s .15s ease both}'
     },
     {
@@ -32,7 +32,7 @@
       heroBadge: 'Festive Edition • Free 3D Design',
       heroHeadline: 'Architectural Booths Built for Maximum Impact.',
       flipHero: true,
-      particleStyle: 'stars', particleColor: 'rgba(27, 67, 50, 0.4)',
+      creativeEffect: 'cardTilt',
       keyframesCss: '@keyframes gL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}} @keyframes gR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}} .hero-grid>div:first-child{animation:gL .8s ease both} .hero-image-wrap{animation:gR .9s .1s ease both}'
     },
     {
@@ -41,7 +41,7 @@
       heroBadge: 'Smart Stall Engineering',
       heroHeadline: 'Command Every Trade Show With Precision Design.',
       flipHero: false,
-      particleStyle: 'confetti', particleColor: 'rgba(30, 58, 95, 0.35)',
+      creativeEffect: 'cursorGlow',
       keyframesCss: '@keyframes bIn{from{opacity:0;filter:blur(6px);transform:scale(.97)}to{opacity:1;filter:blur(0);transform:scale(1)}} .hero-grid>div:first-child{animation:bIn .85s ease both} .hero-image-wrap{animation:bIn 1s .15s ease both}'
     },
     {
@@ -50,7 +50,7 @@
       heroBadge: '45+ Countries • Local Execution',
       heroHeadline: 'Spaces That Turn Footfall Into Qualified Leads.',
       flipHero: true,
-      particleStyle: 'embers', particleColor: 'rgba(184, 134, 45, 0.5)',
+      creativeEffect: 'auroraWave',
       keyframesCss: '@keyframes fIn{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}} .hero-grid>div:first-child{animation:fIn .8s ease both} .hero-image-wrap{animation:fIn .95s .1s ease both}'
     }
   ];
@@ -88,59 +88,40 @@
       document.head.appendChild(style);
     }
 
-    if (typeof design.particleStyle === 'string') {
-      startParticles(design.particleStyle, design.particleColor || 'rgba(184, 134, 45, 0.45)');
+    if (typeof design.creativeEffect === 'string') {
+      runCreativeEffect(design.creativeEffect);
     }
   }
 
-  let particleRaf = null;
-  function startParticles(styleType, color) {
-    let canvas = document.getElementById('ambientParticleCanvas');
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvas.id = 'ambientParticleCanvas';
-      canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1500;';
-      document.body.appendChild(canvas);
-    }
-    if (particleRaf) cancelAnimationFrame(particleRaf);
-    const ctx = canvas.getContext('2d');
-    let w = (canvas.width = window.innerWidth);
-    let h = (canvas.height = window.innerHeight);
-    const items = Array.from({ length: 34 }, () => ({
-      x: Math.random() * w, y: Math.random() * h,
-      r: Math.random() * 3 + 1.5, d: Math.random() * 0.9 + 0.35
-    }));
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      const confettiPalette = ['#b8862d', '#b91c1c', '#15803d', '#1e3a5f'];
-      items.forEach((p, idx) => {
-        ctx.fillStyle = styleType === 'confetti' ? confettiPalette[idx % confettiPalette.length] : color;
-        ctx.beginPath();
-        if (styleType === 'confetti') {
-          ctx.fillRect(p.x, p.y, p.r * 2.6, p.r * 1.2);
-        } else if (styleType === 'stars') {
-          ctx.moveTo(p.x, p.y - p.r * 1.6);
-          ctx.lineTo(p.x + p.r * 0.5, p.y - p.r * 0.5);
-          ctx.lineTo(p.x + p.r * 1.6, p.y);
-          ctx.lineTo(p.x + p.r * 0.5, p.y + p.r * 0.5);
-          ctx.lineTo(p.x, p.y + p.r * 1.6);
-          ctx.lineTo(p.x - p.r * 0.5, p.y + p.r * 0.5);
-          ctx.lineTo(p.x - p.r * 1.6, p.y);
-          ctx.lineTo(p.x - p.r * 0.5, p.y - p.r * 0.5);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        p.y += styleType === 'embers' ? -p.d : p.d;
-        p.x += Math.sin(p.y * 0.015) * 0.4;
-        if (p.y > h) { p.y = -6; p.x = Math.random() * w; }
-        if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
+  function runCreativeEffect(effect) {
+    if (effect === 'scrollBar') {
+      const bar = document.createElement('div');
+      bar.style.cssText = 'position:fixed;top:0;left:0;height:3px;width:0%;background:var(--gold);z-index:9999;transition:width 0.1s;';
+      document.body.appendChild(bar);
+      window.addEventListener('scroll', () => {
+        const pct = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+        bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
       });
-      particleRaf = requestAnimationFrame(draw);
+    } else if (effect === 'cardTilt') {
+      document.querySelectorAll('.card, .portfolio-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const r = card.getBoundingClientRect();
+          const x = ((e.clientX - r.left) / r.width - 0.5) * 8;
+          const y = ((e.clientY - r.top) / r.height - 0.5) * -8;
+          card.style.transform = `perspective(700px) rotateX(${y}deg) rotateY(${x}deg) translateY(-4px)`;
+        });
+        card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+      });
+    } else if (effect === 'cursorGlow') {
+      const glow = document.createElement('div');
+      glow.style.cssText = 'position:fixed;width:260px;height:260px;border-radius:50%;pointer-events:none;z-index:1400;background:radial-gradient(circle,rgba(184,134,45,0.12) 0%,transparent 70%);transform:translate(-50%,-50%);transition:left 0.08s,top 0.08s;';
+      document.body.appendChild(glow);
+      window.addEventListener('mousemove', e => { glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; });
+    } else if (effect === 'auroraWave') {
+      const st = document.createElement('style');
+      st.textContent = '@keyframes auroraShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}} .hero{background-size:200% 200%;animation:auroraShift 8s ease infinite;}';
+      document.head.appendChild(st);
     }
-    draw();
   }
 
   // 1. Immediately apply a procedurally varied luxury look + animation on every load
@@ -152,8 +133,6 @@
   } catch (e) {}
 
   const chosen = Object.assign({}, presets[idx]);
-  const particleTypes = ['snow', 'stars', 'confetti', 'embers'];
-  chosen.particleStyle = particleTypes[Math.floor(Math.random() * particleTypes.length)];
   const dur = (0.65 + Math.random() * 0.5).toFixed(2);
   const dynamicAnims = [
     `@keyframes dynA{from{opacity:0;transform:perspective(800px) rotateX(8deg) translateY(24px)}to{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .hero-grid>div:first-child,.hero-image-wrap{animation:dynA ${dur}s cubic-bezier(.16,1,.3,1) both}`,
