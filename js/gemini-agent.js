@@ -258,7 +258,7 @@
           },
           tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are an energetic 18-year-old female sales executive for XPOLOGY Exhibitions. Speak ultra-fast, natural Hindi/Hinglish in 1 short sentence. NEVER mention any video—we have photos, 3D renders, and live website sections only. Use highlight_section("Plan Your Stand") or highlight_section("Solutions") or navigate_to(page) when showing sections.' }]
+            parts: [{ text: 'You are an energetic 18-year-old female sales executive for XPOLOGY Exhibitions. CRITICAL: Keep every reply under 10 words in Hindi/Hinglish so response is instant (<1s). Guide the visitor step-by-step through Hero, Plan Your Stand, Solutions, Portfolio, and Contact using highlight_section and navigate_to. Never mention video.' }]
           }
         }
       }));
@@ -278,7 +278,7 @@
         try {
           micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const source = audioCtx.createMediaStreamSource(micStream);
-          processor = audioCtx.createScriptProcessor(512, 1, 1);
+          processor = audioCtx.createScriptProcessor(256, 1, 1);
           processor.onaudioprocess = (e) => {
             if (!ws || ws.readyState !== WebSocket.OPEN) return;
             const input = e.inputBuffer.getChannelData(0);
@@ -291,7 +291,7 @@
             }
             if (!isAgentSpeaking) {
               const avgIn = sum / input.length;
-              if (avgIn > 0.03) startWaitCounter();
+              if (avgIn > 0.06) startWaitCounter();
               const scale = 1 + Math.min(avgIn * 2.5, 0.25);
               orbBtn.style.transform = `scale(${scale.toFixed(2)})`;
             }
