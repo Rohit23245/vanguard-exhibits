@@ -153,17 +153,34 @@
   chosen.keyframesCss = dynamicAnims[Math.floor(Math.random() * dynamicAnims.length)];
   applyDesign(chosen);
 
-  // 2. Also call live LLM to upgrade with AI-generated theme if available
+  // 2. Also call live LLM (gemini-2.5-flash) using the working key from get_voice_key
   (async function () {
     try {
-      const res = await fetch(GOOGLE_SCRIPT_URL, {
+      let apiKey = sessionStorage.getItem('gemini_voice_key') || '';
+      if (!apiKey) {
+        const kr = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'get_voice_key' })
+        });
+        const kd = await kr.json();
+        if (kd.key) {
+          apiKey = kd.key;
+          sessionStorage.setItem('gemini_voice_key', apiKey);
+        }
+      }
+      if (!apiKey) return;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'gemini',
-          tools: [{ googleSearch: {} }],
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Event: ${getFestivalContext()}. You have INFINITE creative freedom as a senior web designer for XPOLOGY Exhibitions. Never repeat old ideas. Invent a brand-new color palette, typography, card/section layout CSS, interactive JS effect, and fresh copy for our sections (keeping the exact business meaning). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, keyframesCss, customCss, creativeJs (safe self-contained interactive JS under 2000 chars), sectionRewrites (array of {h2, p} for the first 3 sections).`,
-          systemPrompt: 'You are an infinitely creative senior international web designer with Google Search access. Output ONLY raw JSON.'
+          systemInstruction: { parts: [{ text: 'You are an infinitely creative senior international web designer with Google Search access. Output ONLY raw JSON.' }] },
+          contents: [{
+            role: 'user',
+            parts: [{ text: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Event: ${getFestivalContext()}. You have INFINITE creative freedom as a senior web designer for XPOLOGY Exhibitions. Never repeat old ideas. Invent a brand-new color palette, typography, card/section layout CSS, interactive JS effect, and fresh copy for our sections (keeping the exact business meaning). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, keyframesCss, customCss, creativeJs (safe self-contained interactive JS under 2000 chars), sectionRewrites (array of {h2, p} for the first 3 sections).` }]
+          }],
+          tools: [{ googleSearch: {} }]
         })
       });
       const data = await res.json();
