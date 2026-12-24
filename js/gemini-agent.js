@@ -60,6 +60,21 @@
   let micStream = null;
   let processor = null;
   let nextPlayTime = 0;
+  let waitTimer = null;
+  let waitStart = 0;
+
+  function startWaitCounter() {
+    if (waitTimer) return;
+    waitStart = performance.now();
+    waitTimer = setInterval(() => {
+      const sec = ((performance.now() - waitStart) / 1000).toFixed(1);
+      showStatus(`Thinking... ${sec}s`);
+    }, 100);
+  }
+
+  function stopWaitCounter() {
+    if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+  }
 
   function showStatus(msg) {
     miniPill.textContent = msg;
@@ -67,6 +82,7 @@
   }
 
   function stopVoiceSession() {
+    stopWaitCounter();
     orbBtn.classList.remove('active');
     orbBtn.style.transform = 'scale(1)';
     if (outRaf) { cancelAnimationFrame(outRaf); outRaf = null; }
@@ -97,6 +113,8 @@
   }
 
   function playPcm24k(base64Data) {
+    stopWaitCounter();
+    showStatus('Speaking...');
     if (!audioCtx) return;
     const bin = atob(base64Data);
     const bytes = new Uint8Array(bin.length);
@@ -240,7 +258,7 @@
           },
           tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are an energetic 18-year-old female sales executive for XPOLOGY / BoothLoom Exhibitions. Speak fast, natural Hindi/Hinglish in SHORT 1-2 sentence replies. Greet immediately, ask about their exhibition/stall size, and close by saving Name, Email, and Event via save_inquiry. Call navigate_to or highlight_section BEFORE saying "ye dekhiye".' }]
+            parts: [{ text: 'You are an energetic, charming 18-year-old female sales executive for XPOLOGY Exhibitions. Speak crisp, short Hindi/Hinglish (1-2 sentences max). On greeting, say "Hello sir, kya aap dekhna chahte hain?" and give a quick salesman-style tour: first call highlight_section("Live Mobile App Tracking") for Hero, then highlight_section("Plan Your Stand"), then highlight_section("Solutions"). RULE: Whenever you mention Portfolio, About, Services, 2027 Shows, or Contact, you MUST call navigate_to(page) FIRST so the page actually opens!' }]
           }
         }
       }));
@@ -250,10 +268,10 @@
       const text = event.data instanceof Blob ? await event.data.text() : event.data;
       const msg = JSON.parse(text);
       if (msg.setupComplete) {
-        showStatus('Listening... Speak now');
+        startWaitCounter();
         ws.send(JSON.stringify({
           clientContent: {
-            turns: [{ role: 'user', parts: [{ text: 'Greet the visitor warmly right now in Hindi/Hinglish and ask an interactive question about their upcoming exhibition or stall requirement to start the conversation.' }] }],
+            turns: [{ role: 'user', parts: [{ text: 'Say "Hello sir, kya aap dekhna chahte hain?" and start a quick 1-sentence tour of our Home page Hero section by calling highlight_section("Live Mobile App Tracking") first.' }] }],
             turnComplete: true
           }
         }));
@@ -272,7 +290,9 @@
               sum += Math.abs(s);
             }
             if (!isAgentSpeaking) {
-              const scale = 1 + Math.min((sum / input.length) * 2.5, 0.25);
+              const avgIn = sum / input.length;
+              if (avgIn > 0.03) startWaitCounter();
+              const scale = 1 + Math.min(avgIn * 2.5, 0.25);
               orbBtn.style.transform = `scale(${scale.toFixed(2)})`;
             }
             const b64 = btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)));
