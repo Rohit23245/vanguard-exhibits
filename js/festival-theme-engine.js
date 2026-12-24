@@ -129,14 +129,26 @@
     draw();
   }
 
-  // 1. Immediately apply a fresh preset on every load (works in Private Window too)
+  // 1. Immediately apply a procedurally varied luxury look + animation on every load
   let idx = Math.floor(Math.random() * presets.length);
   try {
     const last = parseInt(localStorage.getItem('boothloom_look_idx') || '-1', 10);
     if (last >= 0) idx = (last + 1) % presets.length;
     localStorage.setItem('boothloom_look_idx', String(idx));
   } catch (e) {}
-  applyDesign(presets[idx]);
+
+  const chosen = Object.assign({}, presets[idx]);
+  const particleTypes = ['snow', 'stars', 'confetti', 'embers'];
+  chosen.particleStyle = particleTypes[Math.floor(Math.random() * particleTypes.length)];
+  const dur = (0.65 + Math.random() * 0.5).toFixed(2);
+  const dynamicAnims = [
+    `@keyframes dynA{from{opacity:0;transform:perspective(800px) rotateX(8deg) translateY(24px)}to{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .hero-grid>div:first-child,.hero-image-wrap{animation:dynA ${dur}s cubic-bezier(.16,1,.3,1) both}`,
+    `@keyframes dynB{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}} .hero-grid>div:first-child,.hero-image-wrap{animation:dynB ${dur}s cubic-bezier(.16,1,.3,1) both}`,
+    `@keyframes dynC{from{opacity:0;transform:scale(0.92) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}} .hero-grid>div:first-child,.hero-image-wrap{animation:dynC ${dur}s cubic-bezier(.34,1.56,.64,1) both}`,
+    `@keyframes dynD{from{opacity:0;filter:blur(10px);transform:translateX(-24px)}to{opacity:1;filter:blur(0);transform:translateX(0)}} .hero-grid>div:first-child,.hero-image-wrap{animation:dynD ${dur}s ease-out both}`
+  ];
+  chosen.keyframesCss = dynamicAnims[Math.floor(Math.random() * dynamicAnims.length)];
+  applyDesign(chosen);
 
   // 2. Also call live LLM to upgrade with AI-generated theme if available
   (async function () {
