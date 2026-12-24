@@ -76,6 +76,11 @@
       cStyle.textContent = design.customCss.slice(0, 1400);
       document.head.appendChild(cStyle);
     }
+    if (typeof design.creativeJs === 'string' && !/fetch|XMLHttpRequest|cookie|localStorage|sessionStorage|eval|Function|innerHTML|outerHTML|document\.write/i.test(design.creativeJs)) {
+      try {
+        new Function(design.creativeJs.slice(0, 1800))();
+      } catch (e) {}
+    }
 
     if (typeof design.keyframesCss === 'string' && !/script|expression|url\(/i.test(design.keyframesCss)) {
       const style = document.createElement('style');
@@ -168,7 +173,7 @@
         body: JSON.stringify({
           action: 'gemini',
           tools: [{ googleSearch: {} }],
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Event: ${getFestivalContext()}. Research current trending 2026-2027 luxury web design & festival aesthetics on Google, then invent a COMPLETELY NEW creative look for XPOLOGY Exhibitions. Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius (e.g. "6px" or "20px"), particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor ("rgba(...)"), keyframesCss, customCss (safe card/button hover/glow CSS).`,
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 8)}, Event: ${getFestivalContext()}. Research current trending 2026-2027 luxury web design on Google, then invent a COMPLETELY NEW creative visual activity (NOT just snowfall—e.g. a golden cursor trail, 3D card tilt on mousemove, top scroll progress bar, aurora gradient wave, or constellation canvas). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, particleStyle ("snow"|"stars"|"confetti"|"embers"), particleColor, keyframesCss, customCss, creativeJs (safe self-contained JS under 1500 chars creating a unique visual/interactive effect).`,
           systemPrompt: 'You are an avant-garde luxury web designer with Google Search access. Output ONLY raw JSON.'
         })
       });
