@@ -265,6 +265,9 @@
             responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
           },
+          realtimeInputConfig: {
+            automaticActivityDetection: { silenceDurationMs: 250 }
+          },
           tools: liveTools,
           systemInstruction: {
             parts: [{ text: 'You are an energetic 18-year-old female sales executive for XPOLOGY Exhibitions. CRITICAL: Keep every reply under 10 words in Hindi/Hinglish so response is instant (<1s). Guide the visitor step-by-step through Hero, Plan Your Stand, Solutions, Portfolio, and Contact using highlight_section and navigate_to. Never mention video.' }]
@@ -310,10 +313,12 @@
               const scale = 1 + Math.min(avgIn * 2.5, 0.25);
               orbBtn.style.transform = `scale(${scale.toFixed(2)})`;
             }
-            const b64 = btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)));
-            ws.send(JSON.stringify({
-              realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: b64 }] }
-            }));
+            if (avgIn > 0.012) {
+              const b64 = btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)));
+              ws.send(JSON.stringify({
+                realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: b64 }] }
+              }));
+            }
           };
           source.connect(processor);
           processor.connect(audioCtx.destination);
@@ -340,7 +345,7 @@
               }
             }));
           }
-        }, 1800);
+        }, 300);
       }
       const parts = msg?.serverContent?.modelTurn?.parts || [];
       for (const p of parts) {
