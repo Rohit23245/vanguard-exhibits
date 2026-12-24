@@ -25,6 +25,11 @@
       font-size: 0.78rem; font-weight: 500; max-width: 240px; white-space: nowrap; overflow: hidden;
       text-overflow: ellipsis; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
     }
+    .ai-highlight-pulse {
+      outline: 3px solid #b8862d !important;
+      box-shadow: 0 0 36px rgba(184, 134, 45, 0.45) !important;
+      transition: all 0.4s ease !important;
+    }
     .voice-mini-pill.show { display: block; }
   `;
   document.head.appendChild(style);
@@ -114,6 +119,70 @@
     nextPlayTime += buf.duration;
   }
 
+  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec';
+
+  const liveTools = [{
+    functionDeclarations: [
+      {
+        name: 'navigate_to',
+        description: 'Navigate the visitor to a specific page on the website.',
+        parameters: { type: 'OBJECT', properties: { page: { type: 'STRING', enum: ['index.html', 'services.html', 'portfolio.html', 'exhibitions-2027.html', 'about.html', 'contact.html'] } }, required: ['page'] }
+      },
+      {
+        name: 'highlight_section',
+        description: 'Scroll to and highlight a section on the current page while explaining it (e.g. "Plan Your Stand", "Solutions", "Live Stall Tracking", "FAQ", "2027").',
+        parameters: { type: 'OBJECT', properties: { keyword: { type: 'STRING' } }, required: ['keyword'] }
+      },
+      {
+        name: 'save_inquiry',
+        description: 'Save a client inquiry to Google Sheets after collecting their name, email, and event/city.',
+        parameters: {
+          type: 'OBJECT',
+          properties: {
+            name: { type: 'STRING' }, email: { type: 'STRING' },
+            event: { type: 'STRING' }, size: { type: 'STRING' }, notes: { type: 'STRING' }
+          },
+          required: ['name', 'email', 'event']
+        }
+      }
+    ]
+  }];
+
+  async function executeLiveTool(call) {
+    const { name, args } = call;
+    if (name === 'navigate_to' && args?.page) {
+      showStatus(`Opening ${args.page}...`);
+      setTimeout(() => { window.location.href = args.page; }, 1000);
+      return { status: 'navigating', page: args.page };
+    }
+    if (name === 'highlight_section' && args?.keyword) {
+      const kw = args.keyword.toLowerCase();
+      const targets = Array.from(document.querySelectorAll('section, .card, .planner-card, .cta-banner'));
+      const match = targets.find(el => el.textContent.toLowerCase().includes(kw));
+      if (match) {
+        match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        match.classList.add('ai-highlight-pulse');
+        setTimeout(() => match.classList.remove('ai-highlight-pulse'), 4000);
+        return { status: 'highlighted', keyword: args.keyword };
+      }
+      return { status: 'not_found' };
+    }
+    if (name === 'save_inquiry') {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: args.name || '', email: args.email || '',
+          event: args.event || '', size: args.size || '36-100',
+          notes: args.notes || 'Closed via Voice Sales Agent'
+        })
+      });
+      showStatus('Inquiry Saved!');
+      return { status: 'saved', message: 'Inquiry saved to Google Sheets.' };
+    }
+    return { status: 'ok' };
+  }
+
   async function startVoiceSession() {
     showStatus('Connecting to BoothLoom AI...');
     orbBtn.classList.add('active');
@@ -152,8 +221,9 @@
             responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
           },
+          tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are BoothLoom Voice Concierge. Greet the visitor warmly in Hindi/Hinglish and help with custom exhibition stalls, live build tracking, 24/7 camera preview, and 2027 shows.' }]
+            parts: [{ text: 'You are an energetic, charming, confident 18-year-old female sales executive for XPOLOGY / BoothLoom Exhibitions. Speak in natural, lively Hindi/Hinglish. Your goal is to impress the client, explain our custom exhibition stalls, live mobile app tracking (85% build progress, 24/7 camera, visitor profiles), and 2027 Delhi NCR shows. While explaining, actively use highlight_section and navigate_to tools. Always aim to close the deal by asking for their Name, Email, and Event/City and saving it with save_inquiry.' }]
           }
         }
       }));
@@ -190,6 +260,14 @@
         } catch (err) {
           showStatus('Mic permission denied');
         }
+      }
+      if (msg.toolCall?.functionCalls) {
+        const responses = [];
+        for (const fc of msg.toolCall.functionCalls) {
+          const result = await executeLiveTool(fc);
+          responses.push({ id: fc.id, name: fc.name, response: result });
+        }
+        ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
       }
       const parts = msg?.serverContent?.modelTurn?.parts || [];
       for (const p of parts) {
