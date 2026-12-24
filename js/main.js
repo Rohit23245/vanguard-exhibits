@@ -81,8 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (wallRight) wallRight.style.display = openSides === 1 ? 'block' : 'none';
 
       if (waPlanBtn) {
-        const msg = `Hi BoothLoom! I'm planning a ${sqm} sqm exhibition stall (${openSides} side${openSides > 1 ? 's' : ''} open). Estimated starting price: ₹${price.toLocaleString('en-IN')}. Please share a 3D design proposal.`;
-        waPlanBtn.href = `https://wa.me/919198982231?text=${encodeURIComponent(msg)}`;
+        waPlanBtn.href = `contact.html`;
       }
     }
 
