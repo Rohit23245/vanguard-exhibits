@@ -76,6 +76,10 @@
     waitTimer = setInterval(() => {
       const sec = ((performance.now() - waitStart) / 1000).toFixed(1);
       showStatus(`Thinking... ${sec}s`);
+      if (parseFloat(sec) > 5.0) {
+        stopWaitCounter();
+        showStatus('Listening... Speak now');
+      }
     }, 100);
   }
 
@@ -265,9 +269,6 @@
             responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
           },
-          realtimeInputConfig: {
-            automaticActivityDetection: { silenceDurationMs: 250 }
-          },
           tools: liveTools,
           systemInstruction: {
             parts: [{ text: 'You are an energetic 18-year-old female sales executive for XPOLOGY Exhibitions. CRITICAL: Keep every reply under 10 words in Hindi/Hinglish so response is instant (<1s). Guide the visitor step-by-step through Hero, Plan Your Stand, Solutions, Portfolio, and Contact using highlight_section and navigate_to. Never mention video.' }]
@@ -285,14 +286,14 @@
         const isHome = window.location.pathname.endsWith('index.html') || window.location.pathname === '/';
         const firstMsg = (isResume || !isHome)
           ? `We just navigated to ${document.title}. Continue the engaging Hindi/Hinglish sales story in 1 short sentence about what is on this page and ask if they want to book a free 3D design.`
-          : tourPrompts[0];
+          : 'Say ONLY in Hindi/Hinglish: "Welcome to XPOLOGY! Kya aap website ka tour lena chahenge, ya aapki koi specific inquiry hai?"';
         ws.send(JSON.stringify({
           clientContent: {
             turns: [{ role: 'user', parts: [{ text: firstMsg }] }],
             turnComplete: true
           }
         }));
-        tourStep = (isResume || !isHome) ? tourPrompts.length : 1;
+        tourStep = 0;
         try {
           micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
           const source = audioCtx.createMediaStreamSource(micStream);
@@ -308,8 +309,6 @@
               sum += Math.abs(s);
             }
             if (!isAgentSpeaking) {
-              const avgIn = sum / input.length;
-              if (avgIn > 0.06) startWaitCounter();
               const scale = 1 + Math.min(avgIn * 2.5, 0.25);
               orbBtn.style.transform = `scale(${scale.toFixed(2)})`;
             }
