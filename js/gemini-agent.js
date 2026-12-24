@@ -179,7 +179,7 @@
     }
     if (name === 'highlight_section' && args?.keyword) {
       const kw = args.keyword.toLowerCase();
-      const targets = Array.from(document.querySelectorAll('section, .card, .planner-card, .cta-banner'));
+      const targets = Array.from(document.querySelectorAll('header, section, .card, .planner-card, .cta-banner'));
       const match = targets.find(el => el.textContent.toLowerCase().includes(kw));
       if (match) {
         match.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -258,7 +258,7 @@
           },
           tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are an energetic, charming 18-year-old female sales executive for XPOLOGY Exhibitions. Speak crisp, short Hindi/Hinglish (1-2 sentences max). On greeting, say "Hello sir, kya aap dekhna chahte hain?" and give a quick salesman-style tour: first call highlight_section("Live Mobile App Tracking") for Hero, then highlight_section("Plan Your Stand"), then highlight_section("Solutions"). RULE: Whenever you mention Portfolio, About, Services, 2027 Shows, or Contact, you MUST call navigate_to(page) FIRST so the page actually opens!' }]
+            parts: [{ text: 'You are an energetic 18-year-old female sales executive for XPOLOGY Exhibitions. Speak ultra-fast, natural Hindi/Hinglish in 1 short sentence. NEVER mention any video—we have photos, 3D renders, and live website sections only. Use highlight_section("Plan Your Stand") or highlight_section("Solutions") or navigate_to(page) when showing sections.' }]
           }
         }
       }));
@@ -271,7 +271,7 @@
         startWaitCounter();
         ws.send(JSON.stringify({
           clientContent: {
-            turns: [{ role: 'user', parts: [{ text: 'Say "Hello sir, kya aap dekhna chahte hain?" and start a quick 1-sentence tour of our Home page Hero section by calling highlight_section("Live Mobile App Tracking") first.' }] }],
+            turns: [{ role: 'user', parts: [{ text: 'Say ONLY: "Hello sir, kya aap dekhna chahte hain? Main aapko XPOLOGY ka tour karau?" — speak immediately without calling any tool yet.' }] }],
             turnComplete: true
           }
         }));
