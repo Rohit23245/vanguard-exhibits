@@ -71,6 +71,16 @@
     if (typeof design.cardRadius === 'string' && /^\d{1,2}px$/.test(design.cardRadius.trim())) {
       root.style.setProperty('--radius-md', design.cardRadius.trim());
     }
+    if (typeof design.creativeSvg === 'string' && /<svg[\s\S]*<\/svg>/i.test(design.creativeSvg) && !/<script|on\w+=/i.test(design.creativeSvg)) {
+      let wrap = document.getElementById('aiCreativeObj');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'aiCreativeObj';
+        wrap.style.cssText = 'position:fixed;top:90px;right:24px;width:90px;height:90px;pointer-events:none;z-index:900;opacity:0.85;';
+        document.body.appendChild(wrap);
+      }
+      wrap.innerHTML = design.creativeSvg.slice(0, 2000);
+    }
     if (typeof design.customCss === 'string' && !/script|expression|url\(/i.test(design.customCss)) {
       const cStyle = document.createElement('style');
       cStyle.textContent = design.customCss.slice(0, 1400);
@@ -160,7 +170,7 @@
         body: JSON.stringify({
           action: 'gemini',
           systemPrompt: 'You are an infinitely creative senior international web architect for XPOLOGY Exhibitions. Output ONLY raw JSON.',
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. You are an avant-garde web designer for XPOLOGY. Make BOLD, unmistakable visual layout & style changes on this reload (keep business meaning intact). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius ("2px" or "24px"), customCss (MUST visibly style .card, .btn-primary, and .grid-3 e.g. changing borders, shadows, or grid columns), keyframesCss, sectionRewrites (array of {h2, p} for first 3 sections).`
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. Create a visually stunning, creative web experience for XPOLOGY Exhibitions. Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, creativeSvg (an animated inline <svg>...</svg> creative object matching the event/brand), creativeJs (safe self-contained JS creating an interactive visual/canvas effect), customCss, keyframesCss, sectionRewrites (array of {h2, p} for first 3 sections).`
         })
       });
       const data = await res.json();
