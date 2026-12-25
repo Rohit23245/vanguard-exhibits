@@ -151,5 +151,22 @@
     `@keyframes dynD{from{opacity:0;filter:blur(10px);transform:translateX(-24px)}to{opacity:1;filter:blur(0);transform:translateX(0)}} .hero-grid>div:first-child,.hero-image-wrap{animation:dynD ${dur}s ease-out both}`
   ];
   chosen.keyframesCss = dynamicAnims[Math.floor(Math.random() * dynamicAnims.length)];
-  applyDesign(chosen);
+  // Live LLM Architect (gemini-3.1-flash-lite via Google Apps Script) on every page reload
+  (async function () {
+    try {
+      const res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'gemini',
+          systemPrompt: 'You are an infinitely creative senior international web architect for XPOLOGY Exhibitions. Output ONLY raw JSON.',
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. Invent a COMPLETELY NEW, non-repetitive luxury look & feel for XPOLOGY Exhibitions (never repeat old designs; keep business meaning 100% intact). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, keyframesCss, customCss, creativeJs (safe self-contained interactive JS under 2000 chars), sectionRewrites (array of {h2, p} for the first 3 sections).`
+        })
+      });
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (jsonMatch) applyDesign(JSON.parse(jsonMatch[0]));
+    } catch (e) {}
+  })();
 })();

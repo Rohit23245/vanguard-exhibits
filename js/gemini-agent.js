@@ -195,8 +195,21 @@
       const match = targets.find(el => el.textContent.toLowerCase().includes(kw));
       if (match) {
         match.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        match.classList.add('ai-highlight-pulse');
-        setTimeout(() => match.classList.remove('ai-highlight-pulse'), 4000);
+        const heading = match.querySelector('h1, h2, h3');
+        const para = match.querySelector('p');
+        if (heading) {
+          heading.classList.add('ai-highlight-pulse');
+          setTimeout(() => {
+            heading.classList.remove('ai-highlight-pulse');
+            if (para) {
+              para.classList.add('ai-highlight-pulse');
+              setTimeout(() => para.classList.remove('ai-highlight-pulse'), 2200);
+            }
+          }, 1400);
+        } else {
+          match.classList.add('ai-highlight-pulse');
+          setTimeout(() => match.classList.remove('ai-highlight-pulse'), 3000);
+        }
         return { status: 'highlighted', keyword: args.keyword };
       }
       return { status: 'not_found' };
