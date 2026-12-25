@@ -71,16 +71,6 @@
     if (typeof design.cardRadius === 'string' && /^\d{1,2}px$/.test(design.cardRadius.trim())) {
       root.style.setProperty('--radius-md', design.cardRadius.trim());
     }
-    if (typeof design.creativeSvg === 'string' && /<svg[\s\S]*<\/svg>/i.test(design.creativeSvg) && !/<script|on\w+=/i.test(design.creativeSvg)) {
-      let wrap = document.getElementById('aiCreativeObj');
-      if (!wrap) {
-        wrap = document.createElement('div');
-        wrap.id = 'aiCreativeObj';
-        wrap.style.cssText = 'position:fixed;top:90px;right:24px;width:90px;height:90px;pointer-events:none;z-index:900;opacity:0.85;';
-        document.body.appendChild(wrap);
-      }
-      wrap.innerHTML = design.creativeSvg.slice(0, 2000);
-    }
     if (typeof design.customCss === 'string' && !/script|expression|url\(/i.test(design.customCss)) {
       const cStyle = document.createElement('style');
       cStyle.textContent = design.customCss.slice(0, 1400);
@@ -170,7 +160,7 @@
         body: JSON.stringify({
           action: 'gemini',
           systemPrompt: 'You are an infinitely creative senior international web architect for XPOLOGY Exhibitions. Output ONLY raw JSON.',
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}, CreativeFocus: ${['Isometric Architectural Wireframe', 'Interactive Mouse Constellation Canvas', 'Luxury Shimmering Ribbon Banner', '3D Geometric Mandala', 'Aurora Gradient Wave', 'Magnetic Floating Elements'][Math.floor(Math.random() * 6)]}. NEVER draw a plain star! Invent a bold, unique creative visual for XPOLOGY Exhibitions. Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, creativeSvg (complex animated <svg>...</svg> matching CreativeFocus), creativeJs (safe self-contained interactive JS under 2000 chars), customCss, keyframesCss, sectionRewrites (array of {h2, p} for first 3 sections).`
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. Invent a BOLD, full-page interactive web experience for XPOLOGY Exhibitions (NO tiny corner icons, NO stars, NO snowfall). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, customCss (transform .card, .btn-primary, and .hero visibly), keyframesCss, creativeJs (self-contained JS under 2000 chars creating a full-page interactive effect like mouse-reactive blueprint grid, scroll-driven copper oxidation, or magnetic 3D cards), sectionRewrites (array of {h2, p} for first 3 sections).`
         })
       });
       const data = await res.json();
