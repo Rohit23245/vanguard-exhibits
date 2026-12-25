@@ -160,7 +160,7 @@
         body: JSON.stringify({
           action: 'gemini',
           systemPrompt: 'You are an infinitely creative senior international web architect for XPOLOGY Exhibitions. Output ONLY raw JSON.',
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. Invent a COMPLETELY NEW, non-repetitive luxury look & feel for XPOLOGY Exhibitions (never repeat old designs; keep business meaning 100% intact). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, keyframesCss, customCss, creativeJs (safe self-contained interactive JS under 2000 chars), sectionRewrites (array of {h2, p} for the first 3 sections).`
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. You are an avant-garde web designer for XPOLOGY. Make BOLD, unmistakable visual layout & style changes on this reload (keep business meaning intact). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius ("2px" or "24px"), customCss (MUST visibly style .card, .btn-primary, and .grid-3 e.g. changing borders, shadows, or grid columns), keyframesCss, sectionRewrites (array of {h2, p} for first 3 sections).`
         })
       });
       const data = await res.json();
