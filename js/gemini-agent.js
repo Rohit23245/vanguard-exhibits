@@ -333,12 +333,10 @@
               const scale = 1 + Math.min(avgIn * 2.5, 0.25);
               orbBtn.style.transform = `scale(${scale.toFixed(2)})`;
             }
-            if (avgIn > 0.012) {
-              const b64 = btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)));
-              ws.send(JSON.stringify({
-                realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: b64 }] }
-              }));
-            }
+            const b64 = btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)));
+            ws.send(JSON.stringify({
+              realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: b64 }] }
+            }));
           };
           source.connect(processor);
           processor.connect(audioCtx.destination);
