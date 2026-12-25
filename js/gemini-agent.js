@@ -368,6 +368,12 @@
       }
       const parts = msg?.serverContent?.modelTurn?.parts || [];
       for (const p of parts) {
+        if (p.text) {
+          const t = p.text.toLowerCase();
+          if (t.includes('plan your')) executeLiveTool({ name: 'highlight_section', args: { keyword: 'Plan Your Stand' } });
+          else if (t.includes('solution')) executeLiveTool({ name: 'highlight_section', args: { keyword: 'Our Solutions' } });
+          else if (t.includes('tracking') || t.includes('camera')) executeLiveTool({ name: 'highlight_section', args: { keyword: 'Live Stall Tracking' } });
+        }
         if (p.inlineData?.data) playPcm24k(p.inlineData.data);
       }
     };
