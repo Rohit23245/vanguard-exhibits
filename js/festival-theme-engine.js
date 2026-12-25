@@ -76,6 +76,11 @@
       cStyle.textContent = design.customCss.slice(0, 1400);
       document.head.appendChild(cStyle);
     }
+    if (typeof design.popupCss === 'string' && !/script|expression|url\(/i.test(design.popupCss)) {
+      const pStyle = document.createElement('style');
+      pStyle.textContent = design.popupCss.slice(0, 1000);
+      document.head.appendChild(pStyle);
+    }
     if (typeof design.creativeJs === 'string' && !/fetch|XMLHttpRequest|cookie|localStorage|sessionStorage|eval|Function|innerHTML|outerHTML|document\.write/i.test(design.creativeJs)) {
       try {
         new Function(design.creativeJs.slice(0, 2400))();
@@ -160,7 +165,7 @@
         body: JSON.stringify({
           action: 'gemini',
           systemPrompt: 'You are an infinitely creative senior international web architect for XPOLOGY Exhibitions. Output ONLY raw JSON.',
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. Invent a BOLD, full-page interactive web experience for XPOLOGY Exhibitions (NO tiny corner icons, NO stars, NO snowfall). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, customCss (transform .card, .btn-primary, and .hero visibly), keyframesCss, creativeJs (self-contained JS under 2000 chars creating a full-page interactive effect like mouse-reactive blueprint grid, scroll-driven copper oxidation, or magnetic 3D cards), sectionRewrites (array of {h2, p} for first 3 sections).`
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. Invent a BOLD, full-page interactive web experience for XPOLOGY Exhibitions (NO tiny corner icons, NO stars, NO snowfall). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, customCss (transform .card, .btn-primary, and .hero visibly), popupCss (creative CSS & entrance animation for #christmasModal .modal-box so the promo pop-up also looks fresh and dynamic), keyframesCss, creativeJs (self-contained JS under 2000 chars creating a full-page interactive effect), sectionRewrites (array of {h2, p} for first 3 sections).`
         })
       });
       const data = await res.json();
