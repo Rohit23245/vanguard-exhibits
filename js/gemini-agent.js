@@ -308,6 +308,7 @@
               pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
               sum += Math.abs(s);
             }
+            const avgIn = sum / input.length;
             if (!isAgentSpeaking) {
               const scale = 1 + Math.min(avgIn * 2.5, 0.25);
               orbBtn.style.transform = `scale(${scale.toFixed(2)})`;
