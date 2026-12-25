@@ -71,9 +71,13 @@
     if (typeof design.cardRadius === 'string' && /^\d{1,2}px$/.test(design.cardRadius.trim())) {
       root.style.setProperty('--radius-md', design.cardRadius.trim());
     }
+    // Gatekeeper: block dark backgrounds on light-text containers so dark-on-dark contrast bugs NEVER happen
     if (typeof design.customCss === 'string' && !/script|expression|url\(/i.test(design.customCss)) {
+      const safeCss = design.customCss
+        .replace(/background(-color)?\s*:\s*#[0-5][0-9a-fA-F]{2,5}/gi, 'background-color: #fafaf9')
+        .slice(0, 1400);
       const cStyle = document.createElement('style');
-      cStyle.textContent = design.customCss.slice(0, 1400);
+      cStyle.textContent = safeCss;
       document.head.appendChild(cStyle);
     }
     if (typeof design.popupCss === 'string' && !/script|expression|url\(/i.test(design.popupCss)) {
@@ -165,7 +169,12 @@
         body: JSON.stringify({
           action: 'gemini',
           systemPrompt: 'You are an infinitely creative senior international web architect for XPOLOGY Exhibitions. Output ONLY raw JSON.',
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. Invent a BOLD, full-page interactive web experience for XPOLOGY Exhibitions (NO tiny corner icons, NO stars, NO snowfall). Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, customCss (transform .card, .btn-primary, and .hero visibly), popupCss (creative CSS & entrance animation for #christmasModal .modal-box so the promo pop-up also looks fresh and dynamic), keyframesCss, creativeJs (self-contained JS under 2000 chars creating a full-page interactive effect), sectionRewrites (array of {h2, p} for first 3 sections).`
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Active Event/Festival: ${getFestivalContext()}.
+STRICT CONTRAST RULE: All backgrounds (.hero, body, .card) MUST remain LIGHT (#ffffff, #fafaf9, #f8fafc) because text is dark (#0a0a0a). NEVER use dark backgrounds.
+CREATIVE MISSION:
+- If a festival is active (Christmas, New Year, Diwali, Holi, etc.), create a tasteful, professional festive visual in creativeJs (e.g. animated jingle bells, snow-draped bottom bar, subtle festive character/Santa silhouette, or New Year 2027 golden sparkles).
+- If no festival is active, invent a clean luxury architectural UI effect (e.g. magnetic cards, blueprint grid, cursor spotlight).
+Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, customCss, popupCss, keyframesCss, creativeJs (safe self-contained JS under 2000 chars), sectionRewrites (array of {h2, p} for first 3 sections).`
         })
       });
       const data = await res.json();
