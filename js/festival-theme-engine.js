@@ -170,7 +170,7 @@
         body: JSON.stringify({
           action: 'gemini',
           systemPrompt: 'You are an infinitely creative senior international web architect for XPOLOGY Exhibitions. Output ONLY raw JSON.',
-          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}. Create a visually stunning, creative web experience for XPOLOGY Exhibitions. Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, creativeSvg (an animated inline <svg>...</svg> creative object matching the event/brand), creativeJs (safe self-contained JS creating an interactive visual/canvas effect), customCss, keyframesCss, sectionRewrites (array of {h2, p} for first 3 sections).`
+          prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Event: ${getFestivalContext()}, CreativeFocus: ${['Isometric Architectural Wireframe', 'Interactive Mouse Constellation Canvas', 'Luxury Shimmering Ribbon Banner', '3D Geometric Mandala', 'Aurora Gradient Wave', 'Magnetic Floating Elements'][Math.floor(Math.random() * 6)]}. NEVER draw a plain star! Invent a bold, unique creative visual for XPOLOGY Exhibitions. Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, creativeSvg (complex animated <svg>...</svg> matching CreativeFocus), creativeJs (safe self-contained interactive JS under 2000 chars), customCss, keyframesCss, sectionRewrites (array of {h2, p} for first 3 sections).`
         })
       });
       const data = await res.json();
