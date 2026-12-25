@@ -71,14 +71,26 @@
     if (typeof design.cardRadius === 'string' && /^\d{1,2}px$/.test(design.cardRadius.trim())) {
       root.style.setProperty('--radius-md', design.cardRadius.trim());
     }
-    // Gatekeeper: block dark backgrounds on light-text containers so dark-on-dark contrast bugs NEVER happen
+    // Gatekeeper: block dark backgrounds on light-text containers (.hero, body, .card, .navbar, .footer) without breaking .btn-primary
     if (typeof design.customCss === 'string' && !/script|expression|url\(/i.test(design.customCss)) {
       const safeCss = design.customCss
-        .replace(/background(-color)?\s*:\s*#[0-5][0-9a-fA-F]{2,5}/gi, 'background-color: #fafaf9')
+        .replace(/(\.hero|body|\.card|\.navbar|\.footer)[^{]*\{[^}]*\}/gi, m =>
+          m.replace(/background(-color)?\s*:\s*#[0-5][0-9a-fA-F]{2,5}/gi, 'background-color: #fafaf9')
+        )
         .slice(0, 1400);
       const cStyle = document.createElement('style');
       cStyle.textContent = safeCss;
       document.head.appendChild(cStyle);
+    }
+    if (typeof design.creativeHtml === 'string' && !/<script|on\w+=/i.test(design.creativeHtml)) {
+      let festWrap = document.getElementById('aiCreativeStage');
+      if (!festWrap) {
+        festWrap = document.createElement('div');
+        festWrap.id = 'aiCreativeStage';
+        festWrap.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:950;overflow:hidden;';
+        document.body.appendChild(festWrap);
+      }
+      festWrap.innerHTML = design.creativeHtml.slice(0, 2500);
     }
     if (typeof design.popupCss === 'string' && !/script|expression|url\(/i.test(design.popupCss)) {
       const pStyle = document.createElement('style');
@@ -174,7 +186,7 @@ STRICT CONTRAST RULE: All backgrounds (.hero, body, .card, .navbar, .footer) MUS
 MANDATORY CREATIVE MISSION:
 1. In customCss: Visibly redesign the Header (.navbar) and Footer (.footer) + .card + .btn-primary on every reload.
 2. In creativeJs: You MUST inject a VISIBLE, animated creative DOM/SVG element on the page matching the active festival (e.g. for Christmas: a festive ribbon/garland along the navbar, swinging jingle bells, or a small Santa sleigh gliding across the screen; for normal days: an interactive kinetic architectural element). Make it unmistakable!
-Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, customCss, popupCss, keyframesCss, creativeJs (safe self-contained JS under 2200 chars), sectionRewrites (array of {h2, p} for first 3 sections).`
+Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, customCss (keep .btn-primary dark with #ffffff text!), popupCss, keyframesCss, creativeHtml (safe animated SVG/HTML festive or architectural elements placed in a fixed overlay, NO <script>), creativeJs (safe DOM/Canvas JS under 2000 chars), sectionRewrites (array of {h2, p} for first 3 sections).`
         })
       });
       const data = await res.json();
