@@ -5,14 +5,14 @@
   const day = now.getDate();
 
   function getFestivalContext() {
-    if (month === 12 && day >= 21 && day <= 26) return 'Christmas (Dec 25)';
-    if ((month === 12 && day >= 28) || (month === 1 && day <= 3)) return 'New Year 2027';
-    if (month === 1 && day >= 10 && day <= 15) return 'Makar Sankranti';
-    if (month === 1 && day >= 22 && day <= 26) return 'Republic Day';
-    if (month === 3) return 'Holi';
-    if (month === 8 && day >= 11 && day <= 15) return 'Independence Day';
-    if (month === 10 || month === 11) return 'Diwali';
-    return 'International Luxury Exhibition';
+    if (month === 12 && day >= 21 && day <= 26) return 'Christmas (Dec 25) — MUST feel unmistakably like Christmas: render animated swinging red/gold jingle bells, pine garland, or Santa sleigh SVG in creativeHtml + warm crimson/pine/gold accents.';
+    if ((month === 12 && day >= 28) || (month === 1 && day <= 3)) return 'New Year 2027 — MUST feel like New Year: render animated 2027 golden fireworks/confetti & celebration sparkles in creativeHtml.';
+    if (month === 1 && day >= 10 && day <= 15) return 'Makar Sankranti — render colorful flying kites SVG & warm harvest gold accents.';
+    if (month === 1 && day >= 22 && day <= 26) return 'Republic Day (India) — render tasteful saffron, white & green tricolor ribbon/chakra accents.';
+    if (month === 3) return 'Holi — render vibrant pastel color splashes & festive spring accents.';
+    if (month === 8 && day >= 11 && day <= 15) return 'Independence Day (India) — render tricolor celebration ribbon & pride accents.';
+    if (month === 10 || month === 11) return 'Diwali — MUST feel like Diwali: render glowing golden diyas & warm festive rangoli/light accents in creativeHtml.';
+    return 'International Luxury Exhibition — clean architectural UI effects.';
   }
 
   // Curated luxury fallback presets (guarantees visible change on EVERY reload & Private Window)
