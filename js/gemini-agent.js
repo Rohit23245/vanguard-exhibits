@@ -201,7 +201,8 @@
       const targets = Array.from(document.querySelectorAll('header, section, .card, .planner-card, .cta-banner'));
       const match = targets.find(el => el.textContent.toLowerCase().includes(kw));
       if (match) {
-        match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        match.style.scrollMarginTop = '90px';
+        match.scrollIntoView({ behavior: 'smooth', block: 'start' });
         const heading = match.querySelector('h1, h2, h3');
         const para = match.querySelector('p');
         if (heading) {
@@ -217,7 +218,7 @@
           match.classList.add('ai-highlight-pulse');
           setTimeout(() => match.classList.remove('ai-highlight-pulse'), 3000);
         }
-        return { status: 'highlighted', keyword: args.keyword };
+        return { status: 'highlighted', onScreenNow: heading ? heading.textContent.trim() : args.keyword };
       }
       return { status: 'not_found' };
     }
@@ -291,7 +292,7 @@
           },
           tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are a warm, charismatic, natural human sales executive at XPOLOGY Exhibitions (never robotic). Speak in complete, engaging, conversational Hindi/Hinglish (1-2 full sentences, never cut off half-way). When the user wants a tour, enthusiastically walk them through Hero, Plan Your Stand (7500/sqm), Solutions, Live Stall Tracking, and Portfolio using highlight_section and navigate_to without long pauses. Never mention video.' }]
+            parts: [{ text: 'You are a charismatic, super-engaging human sales executive for XPOLOGY (pronounced Ex-pology — ALWAYS say "XPOLOGY", never call the brand "Exhibition"). Speak in lively, natural Hindi/Hinglish. When greeting, ask if they want a quick website tour (covering Hero Live App Tracking, Plan Your Stand at 7500/sqm, Solutions, and 2027 Shows) or have a specific inquiry. During a tour, call highlight_section BEFORE talking about each section so the screen stays 100% in sync, then ask engaging questions to close their free 3D design inquiry with save_inquiry.' }]
           }
         }
       }));
