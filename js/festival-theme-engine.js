@@ -170,8 +170,9 @@
           action: 'gemini',
           systemPrompt: 'You are an infinitely creative senior international web architect for XPOLOGY Exhibitions. Output ONLY raw JSON.',
           prompt: `Date: ${now.toDateString()}, Seed: ${Math.random().toString(36).slice(2, 9)}, Active Event/Festival: ${getFestivalContext()}.
-STRICT CONTRAST RULE: All backgrounds (.hero, body, .card) MUST remain LIGHT (#ffffff, #fafaf9, #f8fafc) because text is dark (#0a0a0a). NEVER use dark backgrounds.
+STRICT CONTRAST RULE: All backgrounds (.hero, body, .card, .navbar, .footer) MUST remain LIGHT (#ffffff, #fafaf9, #f8fafc) because text is dark (#0a0a0a). NEVER use dark backgrounds. Every design MUST look rich, premium, and international luxury.
 CREATIVE MISSION:
+- Style the Header (.navbar), Footer (.footer), Hero, and Cards with fresh luxury borders, accents, and typography on every reload.
 - If a festival is active (Christmas, New Year, Diwali, Holi, etc.), create a tasteful, professional festive visual in creativeJs (e.g. animated jingle bells, snow-draped bottom bar, subtle festive character/Santa silhouette, or New Year 2027 golden sparkles).
 - If no festival is active, invent a clean luxury architectural UI effect (e.g. magnetic cards, blueprint grid, cursor spotlight).
 Return ONLY raw JSON with keys: gold, goldHover, bgGallery (#ffffff/#fafaf9/#f8fafc), textPrimary (#0a0a0a/#0f172a), headingFont, cardRadius, customCss, popupCss, keyframesCss, creativeJs (safe self-contained JS under 2000 chars), sectionRewrites (array of {h2, p} for first 3 sections).`
