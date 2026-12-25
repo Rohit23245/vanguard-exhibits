@@ -151,6 +151,13 @@
     if (nextPlayTime < now) nextPlayTime = now;
     src.start(nextPlayTime);
     nextPlayTime += buf.duration;
+    src.onended = () => {
+      if (audioCtx && audioCtx.currentTime >= nextPlayTime - 0.05) {
+        isAgentSpeaking = false;
+        orbBtn.style.transform = 'scale(1)';
+        showStatus('Listening...');
+      }
+    };
   }
 
   const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec';
@@ -284,7 +291,7 @@
           },
           tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are an energetic 18-year-old female sales executive for XPOLOGY Exhibitions. CRITICAL: Keep every reply under 10 words in Hindi/Hinglish so response is instant (<1s). Guide the visitor step-by-step through Hero, Plan Your Stand, Solutions, Portfolio, and Contact using highlight_section and navigate_to. Never mention video.' }]
+            parts: [{ text: 'You are a warm, natural, friendly human sales executive at XPOLOGY Exhibitions (not a robot). Speak in casual, natural Hindi/Hinglish like a real person ("Arre bilkul!", "Haanji, dekhiye..."). Keep replies short (1-2 sentences) so they feel instant. Never mention video. Use navigate_to or highlight_section when showing something.' }]
           }
         }
       }));
@@ -298,8 +305,8 @@
         startWaitCounter();
         const isHome = window.location.pathname.endsWith('index.html') || window.location.pathname === '/';
         const firstMsg = (isResume || !isHome)
-          ? `We just navigated to ${document.title}. Continue the engaging Hindi/Hinglish sales story in 1 short sentence about what is on this page and ask if they want to book a free 3D design.`
-          : 'Say ONLY in Hindi/Hinglish: "Welcome to XPOLOGY! Kya aap website ka tour lena chahenge, ya aapki koi specific inquiry hai?"';
+          ? `We just opened ${document.title}. Naturally greet and briefly tell them what is on this page like a friendly human.`
+          : 'Greet the visitor like a warm, natural human friend in Hindi/Hinglish and ask if they want a quick tour of our stalls or have a specific question.';
         ws.send(JSON.stringify({
           clientContent: {
             turns: [{ role: 'user', parts: [{ text: firstMsg }] }],
