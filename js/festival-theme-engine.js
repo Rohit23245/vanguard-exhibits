@@ -87,7 +87,7 @@
       if (!festWrap) {
         festWrap = document.createElement('div');
         festWrap.id = 'aiCreativeStage';
-        festWrap.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:950;overflow:hidden;';
+        festWrap.style.cssText = 'position:fixed;top:80px;right:20px;max-width:220px;pointer-events:none;z-index:950;overflow:hidden;';
         document.body.appendChild(festWrap);
       }
       festWrap.innerHTML = design.creativeHtml.slice(0, 2500);
