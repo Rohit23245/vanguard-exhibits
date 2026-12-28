@@ -105,6 +105,7 @@
 
   function stopVoiceSession() {
     localStorage.removeItem('xpology_voice_active');
+    localStorage.removeItem('xpology_tour_context');
     stopWaitCounter();
     orbBtn.classList.remove('active');
     orbBtn.style.transform = 'scale(1)';
@@ -200,8 +201,12 @@
   async function executeLiveTool(call) {
     const { name, args } = call;
     if (name === 'navigate_to' && args?.page) {
+      if (window.location.pathname.endsWith(args.page) || (args.page === 'index.html' && window.location.pathname === '/')) {
+        return { status: 'already_on_page', page: args.page };
+      }
+      localStorage.setItem('xpology_tour_context', `We just navigated to ${args.page} (${document.title}) as part of the website tour. Explain this page's key sections briefly in Hindi/Hinglish and ask if they want to move to the next page.`);
       showStatus(`Opening ${args.page}...`);
-      setTimeout(() => { window.location.href = args.page; }, 1000);
+      setTimeout(() => { window.location.href = args.page; }, 800);
       return { status: 'navigating', page: args.page };
     }
     if (name === 'highlight_section' && args?.keyword) {
@@ -313,10 +318,13 @@
       if (msg.setupComplete) {
         tourStep = 0;
         startWaitCounter();
-        const isHome = window.location.pathname.endsWith('index.html') || window.location.pathname === '/';
-        const firstMsg = (isResume || !isHome)
-          ? `We just opened ${document.title}. Naturally greet and briefly tell them what is on this page like a friendly human.`
-          : 'Greet the visitor like a warm, natural human friend in Hindi/Hinglish and ask if they want a quick tour of our stalls or have a specific question.';
+        const savedCtx = localStorage.getItem('xpology_tour_context');
+        localStorage.removeItem('xpology_tour_context');
+        const firstMsg = savedCtx
+          ? savedCtx
+          : ((isResume || !isHome)
+            ? `We are on ${document.title}. Briefly explain this page's key sections in Hindi/Hinglish and ask if they want to go to the next page or save an inquiry.`
+            : 'Say in natural Hindi/Hinglish: "Namaste! XPOLOGY mein aapka swagat hai. Kya aap website ka tour lena chahenge, ya aapki koi specific inquiry hai?"');
         ws.send(JSON.stringify({
           clientContent: {
             turns: [{ role: 'user', parts: [{ text: firstMsg }] }],
