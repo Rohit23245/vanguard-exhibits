@@ -7,7 +7,14 @@
       0%, 100% { box-shadow: 0 8px 24px rgba(184, 134, 45, 0.35), 0 0 0 0 rgba(184, 134, 45, 0.4); }
       50% { box-shadow: 0 10px 30px rgba(184, 134, 45, 0.55), 0 0 0 8px rgba(184, 134, 45, 0); }
     }
-    .voice-dock { position: fixed; bottom: 20px; left: 20px; z-index: 1001; display: flex; align-items: center; gap: 12px; font-family: 'DM Sans', sans-serif; }
+    .voice-dock { position: fixed; bottom: 20px; left: 20px; z-index: 1001; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-family: 'DM Sans', sans-serif; }
+    .voice-row { display: flex; align-items: center; gap: 10px; }
+    .voice-caption-box {
+      background: #ffffff; color: #0a0a0a; border: 1px solid #e4e4e7; border-radius: 14px;
+      padding: 12px 16px; max-width: 310px; font-size: 0.85rem; line-height: 1.45;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.14); display: none;
+    }
+    .voice-caption-box.show { display: block; }
     .voice-orb-btn {
       position: relative; width: 60px; height: 60px; border-radius: 50%; border: none;
       background: radial-gradient(circle at 30% 25%, #fff7e6 0%, #d4af37 32%, #9a6f22 68%, #0a0a0a 100%);
@@ -37,19 +44,23 @@
   const dock = document.createElement('div');
   dock.className = 'voice-dock';
   dock.innerHTML = `
-    <button id="voiceOrbBtn" class="voice-orb-btn" aria-label="AI Voice Assistant" title="Talk to XPOLOGY AI">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2.5L14.2 8.3L20 10.5L14.2 12.7L12 18.5L9.8 12.7L4 10.5L9.8 8.3L12 2.5Z" fill="#0a0a0a"/>
-        <circle cx="18.5" cy="5.5" r="1.4" fill="#0a0a0a"/>
-        <path d="M5.5 18.5L6.3 20.2L8 21L6.3 21.8L5.5 23.5L4.7 21.8L3 21L4.7 20.2L5.5 18.5Z" fill="#0a0a0a"/>
-      </svg>
-    </button>
-    <div id="voiceMiniPill" class="voice-mini-pill"></div>
+    <div id="voiceCaptionBox" class="voice-caption-box"></div>
+    <div class="voice-row">
+      <button id="voiceOrbBtn" class="voice-orb-btn" aria-label="AI Voice Assistant" title="Talk to XPOLOGY AI">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.5L14.2 8.3L20 10.5L14.2 12.7L12 18.5L9.8 12.7L4 10.5L9.8 8.3L12 2.5Z" fill="#0a0a0a"/>
+          <circle cx="18.5" cy="5.5" r="1.4" fill="#0a0a0a"/>
+          <path d="M5.5 18.5L6.3 20.2L8 21L6.3 21.8L5.5 23.5L4.7 21.8L3 21L4.7 20.2L5.5 18.5Z" fill="#0a0a0a"/>
+        </svg>
+      </button>
+      <div id="voiceMiniPill" class="voice-mini-pill"></div>
+    </div>
   `;
   document.body.appendChild(dock);
 
   const orbBtn = document.getElementById('voiceOrbBtn');
   const miniPill = document.getElementById('voiceMiniPill');
+  const captionBox = document.getElementById('voiceCaptionBox');
 
   let ws = null;
   let audioCtx = null;
@@ -102,6 +113,8 @@
     if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
     if (ws) { try { ws.close(); } catch (e) {} ws = null; }
     miniPill.classList.remove('show');
+    captionBox.classList.remove('show');
+    captionBox.textContent = '';
   }
 
   function startOutputVisualizer() {
@@ -288,7 +301,7 @@
           outputAudioTranscription: {},
           tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are a warm, fast-speaking human sales executive for XPOLOGY (pronounced Ex-pology). Reply in 1 crisp Hindi/Hinglish sentence for instant response (<1s). Guide visitors through our 6 pages (Home, Solutions, Portfolio, 2027 Shows, About, Contact) using navigate_to, explain pricing (Rs 7,500/sqm), Live App Tracking, and save inquiries via save_inquiry.' }]
+            parts: [{ text: 'You are a warm, fast-speaking human sales executive for XPOLOGY (pronounced Ex-pology). Reply in 1 crisp Hindi/Hinglish sentence. TOUR RULE: When the user asks for a tour, NEVER stop after 1 section and ask "aur kuch jaankari chahiye?". Instead, guide them through ALL 6 pages (Home -> services.html -> portfolio.html -> exhibitions-2027.html -> about.html -> contact.html) by calling navigate_to(page) for each page and explaining it, then ask to save their inquiry via save_inquiry.' }]
           }
         }
       }));
@@ -363,11 +376,8 @@
         }, 300);
       }
       if (msg.serverContent?.outputTranscription?.text) {
-        if (miniPill.textContent === 'Speaking...' || miniPill.textContent.startsWith('Thinking') || miniPill.textContent === 'Listening...') {
-          miniPill.textContent = '';
-        }
-        miniPill.textContent += msg.serverContent.outputTranscription.text;
-        miniPill.classList.add('show');
+        captionBox.textContent += msg.serverContent.outputTranscription.text;
+        captionBox.classList.add('show');
       }
       const parts = msg?.serverContent?.modelTurn?.parts || [];
       for (const p of parts) {
