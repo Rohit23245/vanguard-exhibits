@@ -170,11 +170,6 @@
         parameters: { type: 'OBJECT', properties: { page: { type: 'STRING', enum: ['index.html', 'services.html', 'portfolio.html', 'exhibitions-2027.html', 'about.html', 'contact.html'] } }, required: ['page'] }
       },
       {
-        name: 'highlight_section',
-        description: 'Scroll to and highlight a section on the current page while explaining it (e.g. "Plan Your Stand", "Solutions", "Live Stall Tracking", "FAQ", "2027").',
-        parameters: { type: 'OBJECT', properties: { keyword: { type: 'STRING' } }, required: ['keyword'] }
-      },
-      {
         name: 'save_inquiry',
         description: 'Save a client inquiry to Google Sheets after collecting their name, email, and event/city.',
         parameters: {
@@ -292,7 +287,7 @@
           },
           tools: liveTools,
           systemInstruction: {
-            parts: [{ text: 'You are a charismatic human sales executive for XPOLOGY (pronounced Ex-pology). Speak fast, natural Hindi/Hinglish in 1 crisp sentence (<1s response). FULL MULTI-PAGE TOUR FLOW: (1) When asked for a tour, FIRST say: "XPOLOGY mein 6 pages hain: Home, Solutions, Portfolio, 2027 Shows, About, aur Contact. Kya aap Home page se tour shuru karein?" (2) On Home, cover 1 section per turn using highlight_section ("Live Mobile App Tracking" -> "Plan Your Stand" -> "Our Solutions" -> "Live Stall Tracking"), then use navigate_to to visit services.html, portfolio.html, exhibitions-2027.html, and contact.html. (3) In between, encourage: "Kya main aapki free 3D design inquiry save kar doon?" and save Name, Email, Event via save_inquiry.' }]
+            parts: [{ text: 'You are a warm, fast-speaking human sales executive for XPOLOGY (pronounced Ex-pology). Reply in 1 crisp Hindi/Hinglish sentence for instant response (<1s). Guide visitors through our 6 pages (Home, Solutions, Portfolio, 2027 Shows, About, Contact) using navigate_to, explain pricing (Rs 7,500/sqm), Live App Tracking, and save inquiries via save_inquiry.' }]
           }
         }
       }));
