@@ -77,6 +77,9 @@
         .replace(/(\.hero|body|\.card|\.navbar|\.footer)[^{]*\{[^}]*\}/gi, m =>
           m.replace(/background(-color)?\s*:\s*#[0-5][0-9a-fA-F]{2,5}/gi, 'background-color: #fafaf9')
         )
+        .replace(/(\.navbar)[^{]*\{[^}]*\}/gi, m =>
+          m.replace(/(padding|height|min-height|width)\s*:[^;]+;?/gi, '')
+        )
         .slice(0, 1400);
       const cStyle = document.createElement('style');
       cStyle.textContent = safeCss;
