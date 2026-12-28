@@ -21,9 +21,9 @@
     }
     .voice-orb-btn.active { box-shadow: 0 0 28px rgba(16, 185, 129, 0.7); }
     .voice-mini-pill {
-      background: rgba(10, 10, 10, 0.9); color: #ffffff; padding: 8px 14px; border-radius: 50px;
-      font-size: 0.78rem; font-weight: 500; max-width: 240px; white-space: nowrap; overflow: hidden;
-      text-overflow: ellipsis; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      background: rgba(10, 10, 10, 0.92); color: #ffffff; padding: 10px 16px; border-radius: 14px;
+      font-size: 0.82rem; font-weight: 500; max-width: 290px; line-height: 1.4;
+      display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
     }
     .ai-highlight-pulse {
       outline: 3px solid #b8862d !important;
@@ -285,6 +285,7 @@
             responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
           },
+          outputAudioTranscription: {},
           tools: liveTools,
           systemInstruction: {
             parts: [{ text: 'You are a warm, fast-speaking human sales executive for XPOLOGY (pronounced Ex-pology). Reply in 1 crisp Hindi/Hinglish sentence for instant response (<1s). Guide visitors through our 6 pages (Home, Solutions, Portfolio, 2027 Shows, About, Contact) using navigate_to, explain pricing (Rs 7,500/sqm), Live App Tracking, and save inquiries via save_inquiry.' }]
@@ -360,6 +361,13 @@
             }));
           }
         }, 300);
+      }
+      if (msg.serverContent?.outputTranscription?.text) {
+        if (miniPill.textContent === 'Speaking...' || miniPill.textContent.startsWith('Thinking') || miniPill.textContent === 'Listening...') {
+          miniPill.textContent = '';
+        }
+        miniPill.textContent += msg.serverContent.outputTranscription.text;
+        miniPill.classList.add('show');
       }
       const parts = msg?.serverContent?.modelTurn?.parts || [];
       for (const p of parts) {
