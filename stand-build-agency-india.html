@@ -4,256 +4,575 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Best Exhibition Stand Builder in India | Custom Design &amp; Fabrication — XPOLOGY</title>
-  <meta name="description" content="XPOLOGY is India's premier exhibition stand design and build agency. End-to-end 3D design, in-house fabrication, logistics, and installation across India." />
-  <link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=2" />
+  <meta name="description" content="XPOLOGY is India's leading exhibition stand builder. Custom 3D stall design, in-house fabrication, turnkey logistics, and installation across India and 50+ countries." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--gold-hover);
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      margin-bottom: 12px;
+    :root {
+      --xp-red: #c8102e;
+      --xp-red-dark: #a30d25;
+      --xp-dark: #111827;
+      --xp-gray: #4b5563;
+      --xp-light: #f9fafb;
+      --xp-cream: #faf7f2;
+      --xp-gold: #d4af37;
     }
-    .eyebrow::before {
-      content: '';
-      width: 24px;
-      height: 2px;
-      background: var(--gold);
-    }
-    .bracket-frame {
-      position: relative;
-      padding: 12px;
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--xp-dark);
       background: #ffffff;
-      border: 1px solid var(--border-hairline);
-      border-radius: 16px;
-      box-shadow: var(--shadow-luxury);
+      margin: 0;
+      line-height: 1.6;
     }
-    .bracket-frame img {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      border-radius: 10px;
+    .xp-container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    .xp-nav {
+      position: sticky; top: 0; z-index: 100;
+      background: #ffffff; border-bottom: 1px solid #e5e7eb;
+      padding: 14px 0;
     }
-    .popular-card {
-      border: 2px solid var(--gold) !important;
-      position: relative;
+    .xp-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .xp-logo { font-size: 24px; font-weight: 800; color: var(--xp-red); text-decoration: none; letter-spacing: -0.5px; }
+    .xp-logo span { color: var(--xp-dark); }
+    .xp-nav-links { display: flex; align-items: center; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    .xp-nav-links a { text-decoration: none; color: #374151; font-size: 14px; font-weight: 600; }
+    .xp-nav-links a:hover { color: var(--xp-red); }
+    .xp-btn-red {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--xp-red); color: #ffffff !important; border: none;
+      padding: 12px 24px; border-radius: 6px; font-weight: 700; font-size: 14px;
+      text-decoration: none; cursor: pointer; transition: background 0.2s;
     }
-    .popular-badge {
-      position: absolute;
-      top: -12px;
-      right: 20px;
-      background: var(--text-primary);
-      color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 50px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+    .xp-btn-red:hover { background: var(--xp-red-dark); }
+    .xp-btn-white {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: #ffffff; color: var(--xp-red) !important; border: none;
+      padding: 12px 24px; border-radius: 6px; font-weight: 700; font-size: 14px;
+      text-decoration: none; cursor: pointer;
     }
-    .adv-num {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 8px;
+
+    /* Hero */
+    .xp-hero {
+      padding: 48px 0 64px;
+      background: radial-gradient(circle at 10% 80%, rgba(212,175,55,0.12), transparent 35%),
+                  radial-gradient(circle at 90% 10%, rgba(212,175,55,0.12), transparent 35%), #ffffff;
+    }
+    .xp-hero-head { text-align: left; max-width: 900px; margin-bottom: 32px; }
+    .xp-hero-head h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; line-height: 1.15; margin: 0 0 12px; color: var(--xp-dark); }
+    .xp-hero-head h1 span { color: var(--xp-red); }
+    .xp-hero-head p { font-size: 16px; color: var(--xp-gray); margin: 0; }
+    .xp-hero-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 36px; align-items: start; }
+    .xp-hero-frame {
+      position: relative; padding: 10px;
+      border-radius: 10px; background: #fff;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.08);
+    }
+    .xp-hero-frame::before, .xp-hero-frame::after {
+      content: ""; position: absolute; width: 28px; height: 28px; border: 2px solid var(--xp-gold);
+    }
+    .xp-hero-frame::before { top: 0; left: 0; border-right: none; border-bottom: none; }
+    .xp-hero-frame::after { bottom: 0; right: 0; border-left: none; border-top: none; }
+    .xp-hero-frame img { width: 100%; height: 420px; object-fit: cover; border-radius: 6px; display: block; }
+
+    /* Quote Form */
+    .xp-form-card {
+      background: #ffffff; border-radius: 14px; padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.1); border: 1px solid #f1f5f9;
+    }
+    .xp-form-card h3 { font-size: 20px; font-weight: 800; margin: 0 0 4px; }
+    .xp-form-card h3 span { color: var(--xp-red); }
+    .xp-form-sub { font-size: 13px; color: var(--xp-gray); margin: 0 0 18px; }
+    .xp-input, .xp-select {
+      width: 100%; box-sizing: border-box; padding: 11px 14px; margin-bottom: 12px;
+      border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px; font-family: inherit;
+      background: #f8fafc;
+    }
+    .xp-input:focus, .xp-select:focus { outline: none; border-color: var(--xp-red); background: #fff; }
+    .xp-form-note { font-size: 12px; color: #6b7280; text-align: center; margin-top: 10px; }
+
+    /* Stats Strip */
+    .xp-stats { background: var(--xp-red); padding: 28px 0; color: #fff; }
+    .xp-stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .xp-stat-box {
+      border: 1px solid rgba(255,255,255,0.28); border-radius: 8px;
+      padding: 18px; text-align: center; background: rgba(0,0,0,0.06);
+    }
+    .xp-stat-num { font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .xp-stat-lbl { font-size: 13px; opacity: 0.92; margin-top: 4px; }
+
+    /* Section Headings */
+    .xp-sec { padding: 72px 0; }
+    .xp-sec-cream { background: var(--xp-cream); }
+    .xp-eyebrow {
+      font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+      color: var(--xp-red); margin-bottom: 10px; display: inline-block;
+    }
+    .xp-title { font-size: clamp(26px, 3.2vw, 36px); font-weight: 800; line-height: 1.2; margin: 0 0 14px; }
+    .xp-title span { color: var(--xp-red); }
+    .xp-center { text-align: center; }
+
+    /* About */
+    .xp-about-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; }
+    .xp-about-img { width: 100%; border-radius: 12px; box-shadow: 0 16px 36px rgba(0,0,0,0.1); }
+    .xp-about-text p { color: var(--xp-gray); font-size: 15px; margin: 0 0 16px; }
+
+    /* Portfolio Grid */
+    .xp-work-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 32px; }
+    .xp-work-card {
+      position: relative; border-radius: 10px; overflow: hidden; height: 210px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    .xp-work-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s; }
+    .xp-work-card:hover img { transform: scale(1.05); }
+    .xp-work-cap {
+      position: absolute; inset: auto 0 0 0; padding: 14px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff;
+    }
+    .xp-work-cap strong { display: block; font-size: 14px; }
+    .xp-work-cap span { font-size: 12px; opacity: 0.85; }
+
+    /* What We Do 6-Step */
+    .xp-steps {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px;
+      margin: 40px 0 32px; position: relative;
+    }
+    .xp-step { text-align: center; }
+    .xp-step-icon {
+      width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      background: #fff; border: 1px solid #e5e7eb; box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
+    .xp-step.active .xp-step-icon { background: var(--xp-red); color: #fff; border-color: var(--xp-red); }
+    .xp-step span { font-size: 13px; font-weight: 600; color: var(--xp-dark); }
+
+    /* Red CTA Banner */
+    .xp-banner { background: var(--xp-red); color: #fff; padding: 36px 0; }
+    .xp-banner-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .xp-banner h2 { font-size: 24px; font-weight: 800; margin: 0 0 6px; }
+    .xp-banner p { margin: 0; opacity: 0.92; font-size: 14px; max-width: 680px; }
+
+    /* Booth Cost Cards */
+    .xp-cost-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 36px; }
+    .xp-cost-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+      padding: 18px; display: flex; flex-direction: column; position: relative;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+    .xp-cost-card.popular { border: 2px solid var(--xp-red); }
+    .xp-badge {
+      position: absolute; top: 26px; right: 26px; background: var(--xp-red);
+      color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .xp-cost-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 14px; }
+    .xp-cost-card h4 { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+    .xp-cost-card p { font-size: 13px; color: var(--xp-gray); margin: 0 0 14px; }
+    .xp-cost-list { list-style: none; padding: 0; margin: 0 0 18px; font-size: 13px; color: #374151; flex: 1; }
+    .xp-cost-list li { margin-bottom: 6px; }
+    .xp-cost-list li::before { content: "✓ "; color: var(--xp-red); font-weight: 800; }
+
+    /* Client Stories */
+    .xp-story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 36px 0; }
+    .xp-story-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+    }
+    .xp-story-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .xp-story-top strong { color: var(--xp-red); font-size: 16px; }
+    .xp-story-quote { font-size: 14px; color: #374151; margin: 0 0 14px; }
+    .xp-story-author { font-size: 13px; font-weight: 700; color: var(--xp-dark); }
+
+    /* Clients Logos */
+    .xp-logos-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 28px; }
+    .xp-logo-box {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+      padding: 18px 12px; text-align: center; font-weight: 800; font-size: 15px; color: #1f2937;
+    }
+
+    /* Advantages */
+    .xp-adv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
+    .xp-adv-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px;
+      position: relative; box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    }
+    .xp-adv-num { position: absolute; top: 20px; right: 22px; font-size: 24px; font-weight: 800; color: #e5e7eb; }
+    .xp-adv-icon {
+      width: 38px; height: 38px; border-radius: 8px; background: var(--xp-red); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 14px;
+    }
+    .xp-adv-card h4 { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+    .xp-adv-card p { font-size: 13px; color: var(--xp-gray); margin: 0; }
+
+    /* Footer */
+    .xp-footer { background: #0a0a0a; color: #d1d5db; padding: 56px 0 28px; }
+    .xp-footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 36px; margin-bottom: 32px; }
+    .xp-footer h4 { color: #fff; font-size: 15px; margin: 0 0 12px; }
+    .xp-footer p, .xp-footer li { font-size: 13px; line-height: 1.7; color: #9ca3af; }
+    .xp-footer ul { list-style: none; padding: 0; margin: 0; }
+    .xp-footer a { color: #9ca3af; text-decoration: none; }
+    .xp-footer a:hover { color: #fff; }
+    .xp-footer-bottom { border-top: 1px solid #1f2937; padding-top: 20px; text-align: center; font-size: 12px; color: #6b7280; }
+
+    @media (max-width: 960px) {
+      .xp-hero-grid, .xp-about-grid, .xp-footer-grid { grid-template-columns: 1fr; }
+      .xp-stats-grid, .xp-work-grid, .xp-cost-grid { grid-template-columns: repeat(2, 1fr); }
+      .xp-steps, .xp-logos-grid { grid-template-columns: repeat(3, 1fr); }
+      .xp-story-grid, .xp-adv-grid { grid-template-columns: 1fr; }
+      .xp-nav-links { display: none; }
     }
   </style>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="container nav-container">
-      <a href="index.html" class="logo">
-        <img src="images/logo-xpology.png" alt="XPOLOGY Exhibition Design and Fabrication" style="height: 44px; width: auto;" />
-      </a>
-      <button class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
-      <ul class="nav-links">
+
+  <!-- Navbar -->
+  <nav class="xp-nav">
+    <div class="xp-container xp-nav-inner">
+      <a href="index.html" class="xp-logo">XPOLOGY <span>EXHIBITS</span></a>
+      <ul class="xp-nav-links">
         <li><a href="index.html">Home</a></li>
-        <li><a href="services.html">Solutions</a></li>
-        <li><a href="portfolio.html">Portfolio</a></li>
-        <li><a href="exhibitions-2027.html">2027 Shows</a></li>
-        <li><a href="stand-build-agency-india.html" class="active">Stand Build India</a></li>
-        <li><a href="about.html">About &amp; ESG</a></li>
-        <li><a href="contact.html" class="btn btn-primary nav-cta">Request Quote</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#work">Our Work</a></li>
+        <li><a href="#cost">Booth Cost</a></li>
+        <li><a href="#advantages">Advantages</a></li>
       </ul>
+      <a href="#quoteForm" class="xp-btn-red">Get a Quote</a>
     </div>
   </nav>
 
-  <!-- Hero with Inline 6-Field Quote Form -->
-  <header class="hero" style="padding: 130px 0 80px;">
-    <div class="container hero-grid" style="grid-template-columns: 1.1fr 0.9fr; gap: 48px;">
-      <div>
-        <span class="eyebrow">Stand Build Agency India</span>
-        <h1 style="font-size: clamp(2.1rem, 3.8vw, 3.2rem); margin-bottom: 18px;">The Best Exhibition Stand Builder for <span>Turning Your Space Into a Powerful Brand Experience</span></h1>
-        <p style="margin-bottom: 24px;">From 3D concept design and in-house fabrication to logistics, installation, and dismantling across Mumbai, Delhi NCR, Bengaluru, and Hyderabad.</p>
-        <div class="bracket-frame">
-          <img src="images/hero-stall-app.jpg" alt="Custom Exhibition Stand Design in India" />
+  <!-- Hero Section -->
+  <section class="xp-hero">
+    <div class="xp-container">
+      <div class="xp-hero-head">
+        <h1>Best Exhibition Stand Builder in India for <span>Powerful Brand Experience</span></h1>
+        <p>From concept and custom exhibition stand design to fabrication and installation, we build exhibition stands that attract attention, showcase your brand, and make every square metre count.</p>
+      </div>
+      <div class="xp-hero-grid">
+        <div class="xp-hero-frame">
+          <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80" alt="Custom Exhibition Stand Design by XPOLOGY" />
+        </div>
+        <div class="xp-form-card">
+          <h3>Tell Us About Your <span>Exhibition Requirements</span></h3>
+          <p class="xp-form-sub">Quick response within 24 hours</p>
+          <form id="quoteForm">
+            <input type="text" class="xp-input" id="companyName" placeholder="Company Name *" required />
+            <input type="text" class="xp-input" id="yourName" placeholder="Your Name *" required />
+            <input type="email" class="xp-input" id="businessEmail" placeholder="Business email address *" required />
+            <input type="tel" class="xp-input" id="phoneNumber" placeholder="+91 Contact Number *" required />
+            <select class="xp-select" id="stallSize" required>
+              <option value="">Select Stall Size *</option>
+              <option value="9-18 sqm">9 – 18 sqm (Compact Modular)</option>
+              <option value="18-36 sqm">18 – 36 sqm (Corner / Two Side Open)</option>
+              <option value="36-72 sqm">36 – 72 sqm (Peninsula / Three Side Open)</option>
+              <option value="72+ sqm">72+ sqm (Island / Double Decker)</option>
+            </select>
+            <input type="text" class="xp-input" id="showName" placeholder="Show Name (e.g., Plastindia, Elecrama, Auto Expo)" />
+            <button type="submit" class="xp-btn-red" style="width: 100%; font-size: 15px;">Get FREE 3D Design Quote &rarr;</button>
+            <p id="formStatus" class="xp-form-note">🔒 Your information is safe with us. No spam, ever.</p>
+          </form>
         </div>
       </div>
-
-      <div class="form-card" style="padding: 32px;">
-        <h3 style="font-size: 1.5rem; margin-bottom: 6px;">Tell Us About Your Exhibition Requirements</h3>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">Quick response within 24 hours</p>
-        <form id="quoteForm">
-          <div class="form-group">
-            <label for="company">Company Name *</label>
-            <input type="text" id="company" class="form-control" placeholder="Your Company" required />
-          </div>
-          <div class="form-group">
-            <label for="name">Your Name *</label>
-            <input type="text" id="name" class="form-control" placeholder="Full Name" required />
-          </div>
-          <div class="form-group">
-            <label for="email">Business Email *</label>
-            <input type="email" id="email" class="form-control" placeholder="name@company.com" required />
-          </div>
-          <div class="form-group">
-            <label for="size">Select Stall Size *</label>
-            <select id="size" class="form-control">
-              <option value="under-36">Under 36 sqm</option>
-              <option value="50-72" selected>50 – 72 sqm</option>
-              <option value="73-120">73 – 120 sqm</option>
-              <option value="120+">Above 120 sqm</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="event">Show Name &amp; City *</label>
-            <input type="text" id="event" class="form-control" placeholder="e.g. ELECRAMA, Greater Noida" required />
-          </div>
-          <input type="hidden" id="notes" value="Submitted via Stand Build Agency India page" />
-          <button type="submit" class="btn btn-primary" style="width: 100%;">Get FREE 3D Design Quote &rarr;</button>
-          <div id="formSuccess" class="form-success">Thank you! Your inquiry has been saved. Our team will reach out within 24 hours.</div>
-        </form>
-      </div>
     </div>
-  </header>
+  </section>
 
   <!-- Stats Strip -->
-  <section class="stats-strip">
-    <div class="container stats-grid">
-      <div class="stat-item"><h3>14+</h3><p>Years Experience</p></div>
-      <div class="stat-item"><h3>10,000+</h3><p>Projects Delivered</p></div>
-      <div class="stat-item"><h3>2,000+</h3><p>Happy Clients</p></div>
-      <div class="stat-item"><h3>50+</h3><p>Countries Reached</p></div>
+  <section class="xp-stats">
+    <div class="xp-container xp-stats-grid">
+      <div class="xp-stat-box"><div class="xp-stat-num">14+</div><div class="xp-stat-lbl">Years Experience</div></div>
+      <div class="xp-stat-box"><div class="xp-stat-num">10,000+</div><div class="xp-stat-lbl">Projects</div></div>
+      <div class="xp-stat-box"><div class="xp-stat-num">2,000+</div><div class="xp-stat-lbl">Clients</div></div>
+      <div class="xp-stat-box"><div class="xp-stat-num">50+</div><div class="xp-stat-lbl">Countries</div></div>
     </div>
   </section>
 
-  <!-- What We Do (6-Step Process) -->
-  <section class="section section-light">
-    <div class="container">
-      <div class="section-header center">
-        <span class="eyebrow" style="justify-content:center;">What We Do</span>
-        <h2>From Creative Stand Design to Turnkey Execution</h2>
-        <p>Everything under one roof—custom design, digital stands, in-house fabrication, logistics, and on-site dismantling.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card"><div class="adv-num">01</div><h3>Custom Design</h3><p>Bespoke 3D stall concepts tailored to your brand guidelines and floor traffic.</p></div>
-        <div class="card"><div class="adv-num">02</div><h3>Digital Stands</h3><p>Seamless LED video walls, interactive kiosks, and live mobile app tracking.</p></div>
-        <div class="card"><div class="adv-num">03</div><h3>In-House Fabrication</h3><p>Precision CNC carpentry, metalwork, and large-format graphic printing.</p></div>
-        <div class="card"><div class="adv-num">04</div><h3>Turnkey Management</h3><p>Dedicated project manager handling venue permits, rigging, and electricity.</p></div>
-        <div class="card"><div class="adv-num">05</div><h3>3D Visualization</h3><p>Complimentary photorealistic 3D renders delivered within 48 hours.</p></div>
-        <div class="card"><div class="adv-num">06</div><h3>Install &amp; Dismantle</h3><p>On-time show floor handover, supervision, and post-show storage.</p></div>
+  <!-- About Us -->
+  <section class="xp-sec" id="about">
+    <div class="xp-container xp-about-grid">
+      <img class="xp-about-img" src="https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?auto=format&fit=crop&w=1000&q=80" alt="XPOLOGY Exhibition Stand Builders" />
+      <div class="xp-about-text">
+        <span class="xp-eyebrow">— ABOUT US</span>
+        <h2 class="xp-title">XPOLOGY - Recognized as one of the Best <span>Exhibition Stand Builders for Standout Experiences</span></h2>
+        <p>XPOLOGY is an experienced exhibition booth constructor and fabrication company built on one idea: your exhibition stand should work as hard as you do. With 14+ years of experience, we've delivered more than 10,000 exhibition projects for brands across 50+ countries — offering complete exhibition stand design, in-house booth fabrication services, logistics, installation, and dismantling under one roof.</p>
+        <p>We work closely with every client to understand their brand, objectives, and audience, creating bespoke exhibition stand designs that reflect their identity rather than relying on generic templates. From compact modular exhibition stands to large double decker exhibition stands, our in-house team manages every stage of the project.</p>
+        <a href="#quoteForm" class="xp-btn-red">Get Your FREE Booth Quote</a>
       </div>
     </div>
   </section>
 
-  <!-- Booth Types & Cost -->
-  <section class="section">
-    <div class="container">
-      <div class="section-header center">
-        <span class="eyebrow" style="justify-content:center;">Booth Options</span>
-        <h2>Exhibition Booth Design Based on Your Stall Requirements</h2>
-        <p>Starting from &#8377;7,500 per sqm depending on design, materials, and venue.</p>
+  <!-- Our Work -->
+  <section class="xp-sec xp-sec-cream" id="work">
+    <div class="xp-container xp-center">
+      <span class="xp-eyebrow">— OUR WORK</span>
+      <h2 class="xp-title">Our Global Exhibition Booth Design Work <span>Across Industries</span></h2>
+      <div class="xp-work-grid">
+        <div class="xp-work-card">
+          <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80" alt="20 Microns Ltd." />
+          <div class="xp-work-cap"><strong>20 Microns Ltd.</strong><span>357 Sqmtr</span></div>
+        </div>
+        <div class="xp-work-card">
+          <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=600&q=80" alt="Nayara Energy" />
+          <div class="xp-work-cap"><strong>Nayara Energy</strong><span>459 Sqmtr</span></div>
+        </div>
+        <div class="xp-work-card">
+          <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=600&q=80" alt="Deco Mica Limited" />
+          <div class="xp-work-cap"><strong>Deco Mica Limited</strong><span>207 Sqmtr</span></div>
+        </div>
+        <div class="xp-work-card">
+          <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=600&q=80" alt="Pelican Rotoflex" />
+          <div class="xp-work-cap"><strong>Pelican Rotoflex</strong><span>400 Sqmtr</span></div>
+        </div>
+        <div class="xp-work-card">
+          <img src="https://images.unsplash.com/photo-1551818255-e6e10975bc17?auto=format&fit=crop&w=600&q=80" alt="Sintex" />
+          <div class="xp-work-cap"><strong>Sintex</strong><span>120 Sqmtr</span></div>
+        </div>
+        <div class="xp-work-card">
+          <img src="https://images.unsplash.com/photo-1560439514-4e9645039924?auto=format&fit=crop&w=600&q=80" alt="Shubham Extrusion" />
+          <div class="xp-work-cap"><strong>Shubham Extrusion</strong><span>350 Sqmtr + 36 Sqmtr Mezzanine</span></div>
+        </div>
+        <div class="xp-work-card">
+          <img src="https://images.unsplash.com/photo-1559223607-a43c990c692c?auto=format&fit=crop&w=600&q=80" alt="Pipext International" />
+          <div class="xp-work-cap"><strong>Pipext International</strong><span>200 Sqmtr + 50 Sqmtr Mezzanine</span></div>
+        </div>
+        <div class="xp-work-card">
+          <img src="https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=600&q=80" alt="Starlinger & Co" />
+          <div class="xp-work-cap"><strong>Starlinger &amp; Co</strong><span>198 Sqmtr</span></div>
+        </div>
       </div>
-      <div class="grid-4">
-        <div class="card popular-card">
-          <span class="popular-badge">Most Popular</span>
-          <h3>Custom Exhibition Stand</h3>
-          <p>Tailored architecture, custom lighting, product pedestals, and private meeting zone.</p>
-          <a href="contact.html" class="btn btn-primary" style="width:100%; margin-top:16px; padding:11px;">Get Quote</a>
+    </div>
+  </section>
+
+  <!-- What We Do -->
+  <section class="xp-sec">
+    <div class="xp-container xp-center">
+      <span class="xp-eyebrow">— WHAT WE DO</span>
+      <h2 class="xp-title">From creative exhibition stand design to fabrication, logistics, and installation, <span>High-Impact Exhibitions</span></h2>
+      <p style="color: var(--xp-gray); max-width: 720px; margin: 0 auto;">From creative exhibition stand design to booth fabrication services, logistics, and installation, we deliver complete turnkey exhibition solutions tailored to your brand and exhibition goals.</p>
+      <div class="xp-steps">
+        <div class="xp-step"><div class="xp-step-icon">✏️</div><span>Custom Design</span></div>
+        <div class="xp-step"><div class="xp-step-icon">🖥️</div><span>Digital Stands</span></div>
+        <div class="xp-step"><div class="xp-step-icon">🏭</div><span>Fabrication</span></div>
+        <div class="xp-step"><div class="xp-step-icon">🔑</div><span>Turnkey</span></div>
+        <div class="xp-step active"><div class="xp-step-icon">🧊</div><span>3D Design</span></div>
+        <div class="xp-step"><div class="xp-step-icon">🚚</div><span>Install &amp; Dismantle</span></div>
+      </div>
+      <a href="#quoteForm" class="xp-btn-red">Request a Free Stall Design Consultation</a>
+    </div>
+  </section>
+
+  <!-- Red Banner 1 -->
+  <section class="xp-banner">
+    <div class="xp-container xp-banner-inner">
+      <div>
+        <h2>Make Your Next Exhibition Booth Design Stand Out from the Crowd</h2>
+        <p>We design and build exhibition booth designs that go beyond the ordinary — crafted to capture attention, draw crowds, and make your brand impossible to miss, whether you need a compact portable booth design or a full double-decker exhibition stand.</p>
+      </div>
+      <a href="#quoteForm" class="xp-btn-white">&rarr; Get Started Today</a>
+    </div>
+  </section>
+
+  <!-- Booth Cost -->
+  <section class="xp-sec" id="cost">
+    <div class="xp-container xp-center">
+      <h2 class="xp-title">Exhibition Booth Design <span>Cost Based on Your Stall Requirements</span></h2>
+      <p style="color: var(--xp-gray); max-width: 720px; margin: 0 auto;">Every project is unique. Get a tailored quote based on your booth size, design complexity, and execution needs — starting from ₹7,500/sqm.</p>
+      <div class="xp-cost-grid" style="text-align: left;">
+        <div class="xp-cost-card popular">
+          <span class="xp-badge">Most Popular</span>
+          <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80" alt="Custom Exhibition Stand" />
+          <h4>Custom Exhibition Stand</h4>
+          <p>Perfect for brands looking for a unique stall designed around their brand and exhibition goals.</p>
+          <ul class="xp-cost-list">
+            <li>Custom 3D design &amp; visualization</li>
+            <li>Tailored layout &amp; branding</li>
+            <li>Quality fabrication &amp; finishes</li>
+            <li>Complete design &amp; build</li>
+          </ul>
+          <a href="#quoteForm" class="xp-btn-red" style="width: 100%; box-sizing: border-box;">Get Quote</a>
         </div>
-        <div class="card">
-          <h3>Two Side Open (Corner)</h3>
-          <p>Dual-aisle visibility with L-shaped fascia, open reception, and backlit graphics.</p>
-          <a href="contact.html" class="btn btn-outline" style="width:100%; margin-top:16px; padding:11px;">Get Quote</a>
+        <div class="xp-cost-card">
+          <img src="https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?auto=format&fit=crop&w=600&q=80" alt="Two Side Open Corner Booth" />
+          <h4>Two Side Open – Corner Booth</h4>
+          <p>Ideal for stalls offering visibility from two sides to attract more visitors.</p>
+          <ul class="xp-cost-list">
+            <li>Dual-side open layout</li>
+            <li>Smart branding placement</li>
+            <li>Optimized visitor flow design</li>
+            <li>Complete design &amp; build</li>
+          </ul>
+          <a href="#quoteForm" class="xp-btn-red" style="width: 100%; box-sizing: border-box;">Get Quote</a>
         </div>
-        <div class="card">
-          <h3>Three Side Open (Peninsula)</h3>
-          <p>High-impact 3-side entry with central brand tower and product demo pods.</p>
-          <a href="contact.html" class="btn btn-outline" style="width:100%; margin-top:16px; padding:11px;">Get Quote</a>
+        <div class="xp-cost-card">
+          <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80" alt="Three Side Open Peninsula Booth" />
+          <h4>Three Side Open – Peninsula Booth</h4>
+          <p>Designed for high-traffic areas, allowing open access from three sides for maximum engagement.</p>
+          <ul class="xp-cost-list">
+            <li>Three-side open design</li>
+            <li>Strong brand visibility</li>
+            <li>Spacious &amp; interactive layout</li>
+            <li>Complete design &amp; build</li>
+          </ul>
+          <a href="#quoteForm" class="xp-btn-red" style="width: 100%; box-sizing: border-box;">Get Quote</a>
         </div>
-        <div class="card">
-          <h3>Double Decker (Island)</h3>
-          <p>Two-story structural stand with upper VIP hospitality lounge and 360&deg; branding.</p>
-          <a href="contact.html" class="btn btn-outline" style="width:100%; margin-top:16px; padding:11px;">Get Quote</a>
+        <div class="xp-cost-card">
+          <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=600&q=80" alt="Double Decker Island Booth" />
+          <h4>Double Decker – Island Booth</h4>
+          <p>Built for brands that want maximum impact with a large, multi-level exhibition presence.</p>
+          <ul class="xp-cost-list">
+            <li>Multi-level structure</li>
+            <li>Dedicated meeting spaces</li>
+            <li>Premium finishes &amp; branding</li>
+            <li>Complete design &amp; build</li>
+          </ul>
+          <a href="#quoteForm" class="xp-btn-red" style="width: 100%; box-sizing: border-box;">Get Quote</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Advantages 3x2 Grid -->
-  <section class="section section-light">
-    <div class="container">
-      <div class="section-header center">
-        <span class="eyebrow" style="justify-content:center;">Why XPOLOGY</span>
-        <h2>The XPOLOGY Advantage</h2>
+  <!-- Client Stories -->
+  <section class="xp-sec xp-sec-cream">
+    <div class="xp-container xp-center">
+      <span class="xp-eyebrow">— CLIENT STORIES</span>
+      <h2 class="xp-title">Brands That Trusted Us for <span>Their Exhibition Stand Design</span></h2>
+      <div class="xp-story-grid" style="text-align: left;">
+        <div class="xp-story-card">
+          <div class="xp-story-top"><strong>A Valued Partnership</strong><span>★★★★★</span></div>
+          <p class="xp-story-quote">"We are extremely happy with the entire process. We found our partners for many years to come. A special thanks to the XPOLOGY execution team for putting a wonderful show for us."</p>
+          <div class="xp-story-author">Siddharth — Director, Polmann India Limited</div>
+        </div>
+        <div class="xp-story-card">
+          <div class="xp-story-top"><strong>Different Ideas. Stronger Partnerships.</strong><span>★★★★★</span></div>
+          <p class="xp-story-quote">"We don't repeat the same design every year; we come up with new concepts as the world changes. Everyone at XPOLOGY is sincere and supportive. All the best to XPOLOGY!"</p>
+          <div class="xp-story-author">KK Mishra — President, 20 Microns Limited</div>
+        </div>
+        <div class="xp-story-card">
+          <div class="xp-story-top"><strong>Great Experiences</strong><span>★★★★★</span></div>
+          <p class="xp-story-quote">"Amazing work they have done, it was amazingly executed on time and we got a better result right now and we are very much happy, thank you so much."</p>
+          <div class="xp-story-author">Rohan Mehta — Marketing Lead, Cello</div>
+        </div>
       </div>
-      <div class="grid-3">
-        <div class="card"><div class="adv-num">01</div><h3>Pan-India &amp; Global Support</h3><p>Seamless execution across Mumbai, Delhi NCR, Bengaluru, Hyderabad, and global expos.</p></div>
-        <div class="card"><div class="adv-num">02</div><h3>In-House Production</h3><p>Zero middlemen—strict quality control in our own workshops.</p></div>
-        <div class="card"><div class="adv-num">03</div><h3>Purpose-Built Design</h3><p>Engineered to maximize visitor footfall and lead capture.</p></div>
-        <div class="card"><div class="adv-num">04</div><h3>Dedicated Project Manager</h3><p>Single point of contact from 3D concept to final dismantle.</p></div>
-        <div class="card"><div class="adv-num">05</div><h3>Premium Build Quality</h3><p>Superior timber, brushed metal, and seamless tension-fabric finishes.</p></div>
-        <div class="card"><div class="adv-num">06</div><h3>Complete Turnkey Service</h3><p>Design, fabrication, freight, setup, and warehousing under one roof.</p></div>
+      <a href="#quoteForm" class="xp-btn-red">Start Your Exhibition Stall Project</a>
+    </div>
+  </section>
+
+  <!-- Our Clients -->
+  <section class="xp-sec">
+    <div class="xp-container xp-center">
+      <h2 class="xp-title">Our <span>Clients</span></h2>
+      <div class="xp-logos-grid">
+        <div class="xp-logo-box">Reliance</div>
+        <div class="xp-logo-box">Mahindra</div>
+        <div class="xp-logo-box">TATA HITACHI</div>
+        <div class="xp-logo-box">LARSEN &amp; TOUBRO</div>
+        <div class="xp-logo-box">HYUNDAI</div>
+        <div class="xp-logo-box">ASTRAL PIPES</div>
+        <div class="xp-logo-box">Panasonic</div>
+        <div class="xp-logo-box">PELICAN</div>
+        <div class="xp-logo-box">Pidilite</div>
+        <div class="xp-logo-box">Dhanveen</div>
+        <div class="xp-logo-box">VARMORA</div>
+        <div class="xp-logo-box">Haier</div>
+        <div class="xp-logo-box">BOROSIL</div>
+        <div class="xp-logo-box">HÄFELE</div>
+        <div class="xp-logo-box">BOSCH</div>
+        <div class="xp-logo-box">Simpolo</div>
+        <div class="xp-logo-box">farmson</div>
+        <div class="xp-logo-box">ITACA</div>
       </div>
     </div>
   </section>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
+  <!-- XPOLOGY Advantages -->
+  <section class="xp-sec xp-sec-cream" id="advantages">
+    <div class="xp-container xp-center">
+      <h2 class="xp-title">XPOLOGY Advantages: Everything You Need for a Successful Exhibition</h2>
+      <p style="color: var(--xp-gray); max-width: 720px; margin: 0 auto;">Get complete exhibition stand support with creative design, in-house fabrication, expert project management, and seamless on-site execution.</p>
+      <div class="xp-adv-grid" style="text-align: left;">
+        <div class="xp-adv-card"><span class="xp-adv-num">01</span><div class="xp-adv-icon">🌐</div><h4>Global Exhibition Support</h4><p>We help you manage exhibition projects across different countries with reliable local support.</p></div>
+        <div class="xp-adv-card"><span class="xp-adv-num">02</span><div class="xp-adv-icon">🏭</div><h4>In-House Production</h4><p>From structure to finishing, our own production capabilities give us direct control over quality and delivery.</p></div>
+        <div class="xp-adv-card"><span class="xp-adv-num">03</span><div class="xp-adv-icon">🎨</div><h4>Purpose-Built Stand Design</h4><p>Every stand is designed around your brand, exhibition space, visitor experience, and business objectives.</p></div>
+        <div class="xp-adv-card"><span class="xp-adv-num">04</span><div class="xp-adv-icon">⚡</div><h4>Dedicated Project Management</h4><p>Work with a dedicated team that keeps your design, production, logistics, and installation moving smoothly.</p></div>
+        <div class="xp-adv-card"><span class="xp-adv-num">05</span><div class="xp-adv-icon">📈</div><h4>Premium Build Quality</h4><p>Quality materials, precise fabrication, and refined finishes create a stand that represents your brand professionally.</p></div>
+        <div class="xp-adv-card"><span class="xp-adv-num">06</span><div class="xp-adv-icon">🎧</div><h4>Complete Service</h4><p>One team handles design, fabrication, logistics, installation, and dismantling—so you have fewer moving parts to manage.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Red Banner 2 -->
+  <section class="xp-banner">
+    <div class="xp-container xp-banner-inner">
+      <div>
+        <h2>Make Every Brand Interaction Count with Experiential Marketing</h2>
+        <p>Engage audiences through creative activations, live events and immersive installations.</p>
+      </div>
+      <a href="#quoteForm" class="xp-btn-white">Explore Experiential Marketing</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="xp-footer">
+    <div class="xp-container">
+      <div class="xp-footer-grid">
         <div>
-          <a href="index.html" class="logo" style="margin-bottom: 16px;">
-            <img src="images/logo-xpology.png" alt="XPOLOGY Exhibition Design and Fabrication" style="height: 44px; width: auto;" />
-          </a>
-          <p style="font-size: 0.92rem; color: #94a3b8; max-width: 300px; margin-bottom: 14px;">
-            Global exhibition stand design, in-house fabrication, and turnkey event management across 45+ countries.
-          </p>
+          <h4>XPOLOGY EXHIBITS</h4>
+          <p>XPOLOGY is recognized as one of the best exhibition stand builders in India, offering custom exhibition stand design, booth fabrication services, and turnkey exhibition solutions for local and international exhibitors across industries.</p>
         </div>
         <div>
-          <h4>Navigation</h4>
+          <h4>Key Cities</h4>
+          <ul>
+            <li>Mumbai • Delhi NCR • Noida</li>
+            <li>Bangalore • Hyderabad • Chennai</li>
+            <li>Ahmedabad • Surat • Jaipur • Kolkata</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
           <ul>
             <li><a href="index.html">Home</a></li>
-            <li><a href="services.html">Solutions</a></li>
-            <li><a href="portfolio.html">Portfolio</a></li>
-            <li><a href="exhibitions-2027.html">2027 Shows</a></li>
-            <li><a href="stand-build-agency-india.html">Stand Build India</a></li>
-            <li><a href="about.html">About &amp; ESG</a></li>
-            <li><a href="contact.html">Contact</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Capabilities</h4>
-          <ul>
-            <li><a href="services.html">Custom Stands</a></li>
-            <li><a href="services.html">Double-Decker Booths</a></li>
-            <li><a href="services.html">Modular Systems</a></li>
-            <li><a href="services.html">Country Pavilions</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#work">Portfolio</a></li>
+            <li><a href="#cost">Booth Cost</a></li>
+            <li><a href="#quoteForm">Request Quote</a></li>
           </ul>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>&copy; 2026 XPOLOGY. All rights reserved.</span>
-        <span>Turnkey Exhibition Architecture &amp; Fabrication</span>
-      </div>
+      <div class="xp-footer-bottom">&copy; 2026 XPOLOGY Exhibits. All Rights Reserved.</div>
     </div>
   </footer>
 
+  <script>
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec';
+    document.getElementById('quoteForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const status = document.getElementById('formStatus');
+      status.textContent = 'Submitting your inquiry...';
+      const payload = {
+        action: 'submit_inquiry',
+        company: document.getElementById('companyName').value.trim(),
+        name: document.getElementById('yourName').value.trim(),
+        email: document.getElementById('businessEmail').value.trim(),
+        phone: document.getElementById('phoneNumber').value.trim(),
+        size: document.getElementById('stallSize').value,
+        show: document.getElementById('showName').value.trim(),
+        source: 'stand-build-agency-india.html'
+      };
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        status.style.color = '#16a34a';
+        status.textContent = '✅ Thank you! Our team will send your FREE 3D Design Quote within 24 hours.';
+        e.target.reset();
+      } catch (err) {
+        status.style.color = '#dc2626';
+        status.textContent = '❌ Something went wrong. Please try again.';
+      }
+    });
+  </script>
   <script src="js/festival-theme-engine.js"></script>
   <script src="js/main.js"></script>
   <script src="js/gemini-agent.js"></script>
