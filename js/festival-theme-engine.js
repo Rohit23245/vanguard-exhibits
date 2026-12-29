@@ -1,4 +1,5 @@
 (function () {
+  return; // Temporarily paused per user request
   const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUnh43_7TUhBOWaE28s6KgVKj1XhXu3ez1MM6qcIzL1k4dpNzBiahaun3qvGSDOU2s/exec';
   const now = new Date();
   const month = now.getMonth() + 1;
